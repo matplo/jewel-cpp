@@ -97,8 +97,13 @@ The in-process API uses the same JEWEL cascade and string preparation as the com
 
 ### Experimental antenna-plane kernel
 
-The native runner has an opt-in, spin-independent splitting azimuth model
-for studies of consecutive splitting planes. See the [model and runner options](docs/antenna-plane.md).
+The native runner can use the local medium to bias a successor splitting's
+azimuth relative to its original antenna plane. The spin-independent model is
+off by default. It integrates the temperature along the formation chord and
+uses the committed JEWEL dipole-resolution history at the splitting decision.
+
+- [Model, runner flags, and validation](docs/antenna-plane.md)
+- [Interactive collaborator slide](docs/antenna-plane-slide.html) (open locally in a browser)
 
 ### Jet-aligned medium geometry
 

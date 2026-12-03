@@ -49,3 +49,49 @@ zero-interaction checks (80 attempts each) also matched their baselines
 after removing diagnostic fields, with the positive control requested.
 An initial ANGORD=1 trial stopped with an unknown shower particle ID in both
 the unmodified baseline and the new runner. The completed pilot used ANGORD=0.
+
+## Three-mode reconstruction checkpoint
+
+The matched aliceros run uses Glauber-weighted 0–10% Pb–Pb at 5.02 TeV,
+recoils off, ISR-only hard events and ANGORD 0. It tests trace-only off,
+exposure (`--antenna-plane-v2 0.35 --antenna-plane-qhat 1`), and the same
+settings with `--antenna-plane-positive-control`. Add
+`--antenna-plane-trace` to all three full-record outputs.
+
+Each mode uses four nonoverlapping hard-scale strata (20–60, 60–85,
+85–150, and 150–500 GeV) with bias powers 5, 6, 1, and 0. There are 2,000
+hard attempts per shard per mode and stratum. The first checkpoint uses four
+shards per stratum (32,000 attempts per mode). The eight-shard checkpoint
+uses 64,000 attempts per mode if more precision is needed. Merge strata using
+the generator cross sections and the full hard-attempt weights. Verify pairing
+with the complete hard-event record, hard weight, and Glauber geometry. Share
+event-bootstrap draws within each stratum across verified attempts while
+applying each mode's own jet selection.
+
+The primary contrast is **fixed control minus off** in hadron-level
+C/A softer-branch ⟨cos(2ΔΨ)⟩, inclusive in first-split formation time,
+for anti-`k_t` jets with `R=0.4`, `90 ≤ pT < 110 GeV/c`, and `|y| < 2`.
+Follow the harder branch to the first split with `z_g > 0.2`. For each
+daughter, test whether its immediate successor also passes `z_g > 0.2`.
+The formation-time bin edges are 0, 0.3, 0.7, 1.5, 3, 7, and ∞ fm/c.
+Report the contrast, paired bootstrap standard error, 95% interval and
+weighted pass fractions. The target standard error is 0.036, which gives
+about 80% power for a contrast of 0.10 at two-sided 5% under a normal
+approximation.
+
+- **Generator truth.** For each eligible daughter branch, compare the
+  measured azimuth harmonic with its weighted mean applied coefficient.
+- **Parton jets.** Apply the reconstruction and grooming cuts before
+  hadronization. Record |ΔΨ|, the harmonic, pass fractions, and truth-match
+  coverage for both successors.
+- **Hadron jets.** Repeat after hadronization with the same cuts. Use
+  generalized `k_t` (`p=0.5`), jets where both successors pass, and
+  `z_g,1 > 0.4` on the original selected split as cross-checks.
+
+The generator diagnostic uses the sampled azimuth and the antenna reference.
+The jet observable uses the angle between two reconstructed splitting planes.
+Track both selection and truth-match coverage when comparing these quantities
+across levels. Review the hadron-level positive control and its precision
+before deciding whether to scan strengths.
+
+[Interactive collaborator slide](antenna-plane-slide.html)
