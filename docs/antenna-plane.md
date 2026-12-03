@@ -60,13 +60,13 @@ settings with `--antenna-plane-positive-control`. Add
 
 Each mode uses four nonoverlapping hard-scale strata (20–60, 60–85,
 85–150, and 150–500 GeV) with bias powers 5, 6, 1, and 0. There are 2,000
-hard attempts per shard per mode and stratum. The first checkpoint uses four
-shards per stratum (32,000 attempts per mode). The eight-shard checkpoint
-uses 64,000 attempts per mode if more precision is needed. Merge strata using
-the generator cross sections and the full hard-attempt weights. Verify pairing
-with the complete hard-event record, hard weight, and Glauber geometry. Share
-event-bootstrap draws within each stratum across verified attempts while
-applying each mode's own jet selection.
+hard attempts per shard per mode and stratum. The completed checkpoint used
+four shards per stratum (32,000 attempts per mode). Strata were combined using
+the generator cross sections and the full hard-attempt weights. The complete
+hard-event record, hard weight, and Glauber geometry agreed for 31,969
+fixed-control/off pairs and 31,962 exposure/off pairs. Event-bootstrap draws
+were shared only across verified pairs within each stratum. Each mode retained
+its own jet selection.
 
 The primary contrast is **fixed control minus off** in hadron-level
 C/A softer-branch ⟨cos(2ΔΨ)⟩, inclusive in first-split formation time,
@@ -74,8 +74,7 @@ for anti-`k_t` jets with `R=0.4`, `90 ≤ pT < 110 GeV/c`, and `|y| < 2`.
 Follow the harder branch to the first split with `z_g > 0.2`. For each
 daughter, test whether its immediate successor also passes `z_g > 0.2`.
 The formation-time bin edges are 0, 0.3, 0.7, 1.5, 3, 7, and ∞ fm/c.
-Report the contrast, paired bootstrap standard error, 95% interval and
-weighted pass fractions. The target standard error is 0.036, which gives
+The target paired bootstrap standard error was 0.036, which gives
 about 80% power for a contrast of 0.10 at two-sided 5% under a normal
 approximation.
 
@@ -90,8 +89,49 @@ approximation.
 
 The generator diagnostic uses the sampled azimuth and the antenna reference.
 The jet observable uses the angle between two reconstructed splitting planes.
-Track both selection and truth-match coverage when comparing these quantities
-across levels. Review the hadron-level positive control and its precision
-before deciding whether to scan strengths.
+Selection and truth-match coverage help interpret the comparison across levels.
 
-[Interactive collaborator slide](antenna-plane-slide.html)
+### Checkpoint results
+
+The primary hadron-level softer-branch contrast was **−0.0089** with paired
+event-bootstrap **SE 0.0334** and a **95% interval of [−0.074, +0.055]**. It
+met the SE target and the interval included zero. The exposure-minus-off
+contrast for the same selection was −0.022 [−0.073, +0.046]. The
+generalized-`k_t` and both-pass cross-check intervals also included zero.
+
+| Hadron-level C/A softer branch | Off | Exposure | Fixed control |
+|---|---:|---:|---:|
+| Weighted successor pass fraction among first-pass jets | 45.1% | 43.7% | 47.7% |
+| Raw passing pairs | 2,020 | 1,966 | 1,949 |
+| Effective passing count | 888 | 919 | 604 |
+
+At eligible generator vertices, the fixed control measured
+⟨cos(2(φ−axis))⟩ = 0.339 on the harder branch and 0.346 on the softer
+branch, with 0.350 applied on both. The table below uses the angle between
+splitting planes. Generator truth pairs use stored daughter momenta and the
+truth-parent acceptance and both `z_g` cuts. The parton and hadron rows use
+reconstructed C/A pairs. All rows show fixed control minus off with central
+95% event-bootstrap intervals.
+
+| Level | Harder branch | Softer branch |
+|---|---:|---:|
+| Selected generator truth pairs | +0.215 [+0.096, +0.344] | −0.028 [−0.310, +0.197] |
+| Parton C/A jets | +0.037 [−0.077, +0.152] | +0.088 [−0.043, +0.214] |
+| Hadron C/A jets | +0.008 [−0.057, +0.075] | −0.009 [−0.074, +0.055] |
+
+The softer-branch contrast was already unresolved at the selected truth-pair
+level. The harder-branch contrast was resolved at truth-pair level and had
+an interval spanning zero after reclustering. Under the existing unique-match
+rule, fixed-control C/A jets recovered 7 of 728 softer truth pairs at parton
+level and 0 of 728 at hadron level. That coverage leaves the contribution of
+hadronization undetermined. The inclusive measurement constrains a contrast
+of magnitude 0.10 for this selection. **The full strength scan remains paused.**
+
+The full checkpoint report and machine-readable outputs are in
+`/data/ploskon/jewel-angord/antenna-checkpoint/report/` on aliceros.
+See `decision-04.json`, `response.parquet`, `recovery.parquet`, and
+`precision.parquet` for the decision, contrasts, match counts, and per-bin
+precision.
+
+[Interactive collaborator slide](antenna-plane-slide.html) ·
+[Original slide at commit b335749](https://github.com/matplo/jewel-cpp/blob/b335749e9b030deba8fd3f33ca224cadb4a8859e/docs/antenna-plane-slide.html)

@@ -56,6 +56,48 @@
   .checkpoint h2 { margin-bottom: 9px; }
   .note { color: var(--muted); margin: .65em 0 0; font-size: .9rem; line-height: 1.4; }
   a { color: var(--teal); text-underline-offset: 2px; }
+  .results { margin-top: 42px; padding-top: 20px; border-top: 2px solid var(--line); }
+  .results h2 { font-size: clamp(1.6rem, 3vw, 2.6rem); }
+  .result-grid {
+    display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr);
+    gap: clamp(20px, 4vw, 52px); margin-top: 16px;
+  }
+  .primary { background: var(--stage); padding: 20px; align-self: start; }
+  .primary p { margin: .55em 0 0; line-height: 1.45; }
+  .primary .estimate {
+    color: var(--teal); font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 720; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+  }
+  .response h3 { margin: 0 0 .4em; font-size: 1.1rem; }
+  .response table {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+    font-size: .88rem; text-align: left; font-variant-numeric: tabular-nums;
+  }
+  .response th, .response td { padding: 8px 6px; vertical-align: top; }
+  .response thead { border-bottom: 1px solid var(--line); }
+  .response tbody tr + tr { border-top: 1px solid var(--line); }
+  .response th:first-child { width: 23%; padding-left: 0; }
+  .response td { color: var(--muted); }
+  .response .focus { color: var(--ink); font-weight: 650; }
+  .range {
+    position: relative; display: block; height: 14px; margin: .3em 0 .1em;
+    color: var(--teal);
+  }
+  .response td:last-child .range { color: var(--rust); }
+  .range::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+    border-left: 1px dashed #879f96;
+  }
+  .interval {
+    position: absolute; left: var(--low); right: calc(100% - var(--high));
+    top: 6px; border-top: 2px solid currentColor;
+  }
+  .point {
+    position: absolute; left: var(--value); top: 3px; transform: translateX(-50%);
+    width: 8px; height: 8px; border: 4px solid currentColor; border-radius: 50%;
+  }
+  .result-links { display: flex; flex-wrap: wrap; gap: .35em 1.2em; }
+  @media (max-width: 760px) { .result-grid { grid-template-columns: 1fr; } }
   @media (max-width: 760px) { .panels { grid-template-columns: 1fr; } }
   @media (max-width: 520px) {
     .chain { grid-template-columns: 1fr; gap: 10px; }
@@ -67,7 +109,8 @@
     main { max-width: none; padding: 0; }
     .panels { grid-template-columns: 1fr 1fr; }
     .chain { grid-template-columns: repeat(3, 1fr); }
-    figure, .checkpoint { break-inside: avoid; }
+    figure, .checkpoint, .result-grid { break-inside: avoid; }
+    .results { break-before: page; margin-top: 0; border-top: 0; }
     button[aria-pressed="true"] { color: var(--ink); font-weight: bold; }
   }
 </style>
@@ -145,7 +188,65 @@
       <li><strong>Parton jets</strong>Recluster and measure the angle between successive Soft Drop planes.</li>
       <li><strong>Hadron jets</strong>Repeat after hadronization with the same cuts and track pass fractions.</li>
     </ol>
-    <p class="note">Checkpoint in 0–10% Pb–Pb at 5.02 TeV. The primary test is the paired fixed-control minus off softer-branch harmonic in C/A jets at 90–110 GeV/<i>c</i>. The target bootstrap SE is 0.036. <a href="antenna-plane.md">Model and run details</a></p>
+    <p class="note">Checkpoint in 0–10% Pb–Pb at 5.02 TeV. The primary test is the paired fixed-control minus off softer-branch harmonic in C/A jets at 90–110 GeV/<i>c</i>. <a href="#results">See the checkpoint results</a></p>
+  </section>
+
+  <section class="results" id="results" aria-labelledby="results-title">
+    <h2 id="results-title">The hadron-level interval spans zero</h2>
+    <p class="note">Three modes · 32,000 hard attempts per mode · 0–10% Pb–Pb at 5.02 TeV</p>
+    <div class="result-grid">
+      <div class="primary">
+        <h3>Hadron C/A · softer branch</h3>
+        <p class="estimate">−0.0089</p>
+        <p>Fixed control minus off in ⟨cos(2ΔΨ)⟩<br>95% interval [−0.074, +0.055]</p>
+        <p><strong>Paired SE 0.0334</strong> · target 0.036</p>
+        <p>90–110 GeV/<i>c</i> · all formation-time bins</p>
+      </div>
+
+      <div class="response">
+        <h3>Fixed control minus off by stage</h3>
+        <p class="note">The measured harmonic at eligible vertices was 0.339 (harder) and 0.346 (softer), with 0.350 applied on both.</p>
+        <table aria-label="Splitting-plane harmonic contrasts with 95% intervals">
+          <thead>
+            <tr><th scope="col">Level</th><th scope="col">Harder branch</th><th scope="col">Softer branch</th></tr>
+          </thead>
+          <tbody>
+          <tr>
+            <th scope="row">Selected truth pairs</th>
+            <td>+0.215 [+0.096, +0.344]
+              <span class="range" aria-hidden="true" style="--low:63.71%; --high:99.14%; --value:80.71%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>−0.028 [−0.310, +0.197]
+              <span class="range" aria-hidden="true" style="--low:5.71%; --high:78.14%; --value:46.00%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Parton C/A jets</th>
+            <td>+0.037 [−0.077, +0.152]
+              <span class="range" aria-hidden="true" style="--low:39.00%; --high:71.71%; --value:55.29%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.088 [−0.043, +0.214]
+              <span class="range" aria-hidden="true" style="--low:43.86%; --high:80.57%; --value:62.57%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Hadron C/A jets</th>
+            <td>+0.008 [−0.057, +0.075]
+              <span class="range" aria-hidden="true" style="--low:41.86%; --high:60.71%; --value:51.14%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td class="focus">−0.009 [−0.074, +0.055]
+              <span class="range" aria-hidden="true" style="--low:39.43%; --high:57.86%; --value:48.71%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+        <p class="note">Points show the estimates. Lines show 95% intervals on a shared scale from −0.35 to +0.35, with zero dashed.</p>
+      </div>
+    </div>
+    <p class="note">The softer contrast was already unresolved after truth-pair cuts. Fixed-control C/A recovered 7 of 728 softer truth pairs at parton level and 0 at hadron level, so the contribution of hadronization remains undetermined.</p>
+    <p class="note"><strong>The full strength scan remains paused.</strong></p>
+    <p class="note result-links"><a href="antenna-plane.md#checkpoint-results">Model notes and full checkpoint details</a>
+      <a href="https://github.com/matplo/jewel-cpp/blob/b335749e9b030deba8fd3f33ca224cadb4a8859e/docs/antenna-plane-slide.html">Original slide in Git</a></p>
   </section>
 </main>
 <script>
