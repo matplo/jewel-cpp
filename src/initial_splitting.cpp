@@ -92,6 +92,7 @@ InitialSplitResult make_initial_splitting(ShowerState& state,ParticleId id,const
  rotate_initial(mother,0,phi);rotate_initial(c,0,phi);rotate_initial(b,0,phi);
  c.particle.production=position_at(mother.particle.momentum,mother.particle.production,c.particle.production.t);
  b.particle.production=position_at(mother.particle.momentum,mother.particle.production,b.particle.production.t);
+ b.antenna_prong=mother.antenna_prong;
  state.at(id)=mother;result.radiated=state.append(c,true,true);result.continuing=state.append(b,true,true);
  state.connect(id,result.radiated,result.continuing,true);return result;
 }

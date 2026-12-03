@@ -81,13 +81,14 @@ void reject_splitting(ShowerState& state,ParticleId mother,const BranchingSample
  for(auto id:range)rotate(state.at(id),0,phi);
 }
 void make_splitting(ShowerState& state,ParticleId id,const BranchingSampler& sampler,
- const Medium& medium,double formation_factor,Random& random){
+ const Medium& medium,double formation_factor,Random& random,AntennaPlaneConfig antenna){
  auto& parent=state.at(id);auto& p=parent.particle.momentum;
  int status=parent.particle.status,mode=sampler.angular_ordering();
  if(parent.record_mass==0||status==11||status==12||status==13||status==14||status==3||parent.fraction<0)return;
  if(state.particles().size()+2>22990){state.discarded=true;return;}
  if(!std::isfinite(formation_factor)||formation_factor<=0||p.energy<=0)
   throw std::domain_error("invalid splitting formation scale or energy");
+ const auto lab=p;
  double theta_in=polar_angle(p),phi_in=azimuth(p);
  rotate(parent,0,-phi_in);rotate(parent,-theta_in,0);
  double theta=0;
@@ -186,6 +187,13 @@ void make_splitting(ShowerState& state,ParticleId id,const BranchingSampler& sam
   else {b.particle.colour=parent.particle.colour;b.particle.anticolour=c.particle.colour;}
  }
  double phi=2*3.141592653589793*random.uniform();
+ if(antenna.tracks_lineage()){
+  const auto plane=sample_antenna_plane(state,id,medium,antenna,lab,theta_in,phi_in,pts,phi);
+  if(plane){
+   phi=plane->phi;
+   if(antenna.trace)parent.antenna_plane=plane;
+  }
+ }
  b.particle.momentum={std::sqrt(pts)*std::cos(phi),std::sqrt(pts)*std::sin(phi),pz,z*p.energy};
  auto pb=b.particle.momentum;
  c.particle.momentum={p.px-pb.px,p.py-pb.py,p.pz-pb.pz,(1-z)*p.energy};
@@ -196,6 +204,9 @@ void make_splitting(ShowerState& state,ParticleId id,const BranchingSampler& sam
  parent.particle.status=status==2?13:11;
  // append can reallocate: do not retain references into state beyond this point.
  auto cid=state.append(c,true,true),bid=state.append(b,true,true);state.connect(id,cid,bid);
+ if(antenna.tracks_lineage()&&status==1){
+  state.at(cid).antenna_prong=cid;state.at(bid).antenna_prong=bid;
+ }
  restore();rotate(state.at(cid),theta_in,0);rotate(state.at(bid),theta_in,0);
  rotate(state.at(cid),0,phi_in);rotate(state.at(bid),0,phi_in);
 }

@@ -31,7 +31,11 @@ InitialScatteringResult InitialScatteringEvolution::sample(ShowerState& state,Pa
  InitialScatteringResult result;result.selected=selected;result.elapsed=duration;
  const auto& e=config_.evolution;double scale2=e.mass_scale*e.mass_scale,low=e.cutoff*e.cutoff/scale2;
  double split_angle=-1,split_time=0;
- if(auto mother=state.scheduling_parent(selected)){const auto& p=state.at(mother);if(p.particle.status==11){split_angle=p.angle;split_time=p.decay_time;}}
+ const auto split_parent=state.scheduling_parent(selected);
+ if(split_parent){
+  const auto& p=state.at(split_parent);
+  if(p.particle.status==11){split_angle=p.angle;split_time=p.decay_time;}
+ }
  auto position=location(state.at(selected),start);
  double first_dt=-1,total=0,now=start,left=duration;
  auto collapse=[&]{require(history.first>0&&history.first<=history.records.size(),"missing fallback initial transfer");
@@ -98,6 +102,8 @@ InitialScatteringResult InitialScatteringEvolution::sample(ShowerState& state,Pa
    }
    if(history.last==1&&split_angle>0){
     auto resolution=coherent_resolution(state.at(result.selected).particle.momentum,history.records[0],config_.coherent.length_factor,split_angle,now,split_time);
+    if(leg.antenna_prong&&resolution.resolved&&state.at(leg.antenna_prong).parent==split_parent)
+     history.records[0].resolves_antenna=split_parent;
     if(resolution.transverse_transfer<resolution.threshold&&random.uniform()<config_.coherence_rejection){
      history.sum={};history.sum_squared=0;history.records[0].invariant=0;history.records[0].momentum={};history.first=history.last=0;
      ++result.unresolved_rejections;unresolved=true;break;

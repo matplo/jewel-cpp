@@ -90,6 +90,7 @@ CoherentResult evolve_coherent(ShowerState& state,ParticleId selected,ParticleId
  ShowerParticle a,b;
  for(auto child:{&a,&b}){child->parent=current;child->particle.status=1;child->angular_required=true;}
  auto prepare=[&](ShowerParticle& child,const ShowerParticle& original,Momentum momentum,SpaceTime pos,Momentum old){
+  child.antenna_prong=original.antenna_prong;
   child.particle.pdg=original.particle.pdg;child.record_mass=original.record_mass;child.particle.momentum=momentum;
   child.particle.production=advance(old,pos,end-parent.particle.production.t,end);
   child.decay_time=original.decay_time;child.angle=original.angle;child.fraction=original.fraction;child.quark_pair=original.quark_pair;

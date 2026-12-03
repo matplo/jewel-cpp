@@ -36,6 +36,12 @@ static CollisionSequenceResult apply_candidates(ShowerState& state,ParticleId pr
    state.at(line)=pair.incoming;state.at(scratch)=pair.centre;
    pair.recoil.coherent_partner=0;pair.recoil.parent=0;pair.recoil.collision_source=line;
    pair.outgoing.coherent_partner=0;pair.outgoing.parent=line;pair.outgoing.collision_source=0;
+   pair.outgoing.antenna_prong=state.at(line).antenna_prong;
+   if(pair.outgoing.antenna_prong&&!request.coherent){
+    const auto dipole=state.at(pair.outgoing.antenna_prong).parent;
+    pair.outgoing.antenna_interaction=history.records[j].resolves_antenna==dipole?
+     AntennaInteraction::resolved:AntennaInteraction::unclassified;
+   }
    auto recoil=detail::CollisionWorkspace::append(state,pair.recoil),outgoing=detail::CollisionWorkspace::append(state,pair.outgoing);
    state.connect_collision(line,recoil,outgoing);
    remaining-=state.at(outgoing).record_mass-state.at(line).record_mass;

@@ -7,7 +7,7 @@ namespace jewel {
 // Mutates state; caller owns event discard/exception handling.
 void reject_splitting(ShowerState&,ParticleId mother,const BranchingSampler&,Random&);
 void make_splitting(ShowerState&,ParticleId,const BranchingSampler&,
- const Medium&,double formation_factor,Random&);
+ const Medium&,double formation_factor,Random&,AntennaPlaneConfig = {});
 
 struct InitialSplitRequest {
  double fraction{},transfer_sum{},virtuality{},time{},radiation_time{};

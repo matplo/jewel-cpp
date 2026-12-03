@@ -6,6 +6,7 @@ namespace jewel {
 struct TransferRecord {
  double invariant{}; Momentum momentum; double time{};
  Scatterer scatterer; SpaceTime position;
+ ParticleId resolves_antenna{};
 };
 struct TransferHistory {
  std::size_t first{},last{}; // Active one-based NSTART/NEND; zero denotes none.

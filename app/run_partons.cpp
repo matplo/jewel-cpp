@@ -26,7 +26,20 @@ constexpr bool hadronize_run=false;
 void momentum(std::ostream& out,jewel::Momentum p){out<<'['<<p.px<<','<<p.py<<','<<p.pz<<','<<p.energy<<']';}
 void particle(std::ostream& out,const jewel::ShowerParticle& s){const auto& p=s.particle;
  out<<"{\"id\":"<<p.id<<",\"pdg\":"<<p.pdg<<",\"status\":"<<p.status<<",\"parent\":"<<s.parent<<",\"coherent_partner\":"<<s.coherent_partner<<",\"collision_source\":"<<s.collision_source<<",\"colour\":"<<p.colour<<",\"anticolour\":"<<p.anticolour<<",\"momentum\":";momentum(out,p.momentum);
- out<<",\"mass\":"<<s.record_mass<<",\"production_fm\":["<<p.production.x<<','<<p.production.y<<','<<p.production.z<<','<<p.production.t<<"],\"decay_time_fm\":"<<s.decay_time<<",\"evolution_time_fm\":"<<s.evolution_time<<",\"daughters\":["<<s.daughters[0]<<','<<s.daughters[1]<<"]}";
+ out<<",\"mass\":"<<s.record_mass<<",\"production_fm\":["<<p.production.x<<','<<p.production.y<<','<<p.production.z<<','<<p.production.t<<"],\"decay_time_fm\":"<<s.decay_time<<",\"evolution_time_fm\":"<<s.evolution_time<<",\"daughters\":["<<s.daughters[0]<<','<<s.daughters[1]<<']';
+ if(s.antenna_interaction!=jewel::AntennaInteraction::none)
+  out<<",\"antenna_interaction\":"<<std::quoted(s.antenna_interaction==jewel::AntennaInteraction::resolved?"resolved":"unclassified")
+     <<",\"antenna_prong_id\":"<<s.antenna_prong;
+ if(s.antenna_plane){
+  const auto& a=*s.antenna_plane;
+  const char* history=a.history==jewel::AntennaInteraction::resolved?"resolved":
+    a.history==jewel::AntennaInteraction::unclassified?"unclassified":"no_committed_resolution";
+  out<<",\"antenna_plane\":{\"dipole_id\":"<<a.dipole<<",\"prong_id\":"<<a.prong
+     <<",\"branch\":"<<std::quoted(a.harder?"harder":"softer")<<",\"time_fm\":"<<a.time
+     <<",\"exposure_GeV2\":"<<a.exposure<<",\"kt_GeV\":"<<a.k_perp<<",\"v2\":"<<a.v2
+     <<",\"axis_rad\":"<<a.axis<<",\"phi_rad\":"<<a.phi<<",\"history\":"<<std::quoted(history)<<'}';
+ }
+ out<<'}';
 }
 void generator_particle(std::ostream& out,const jewel::GeneratorParticle& p){
  out<<"{\"id\":"<<p.id<<",\"pdg\":"<<p.pdg<<",\"status\":"<<p.status<<",\"final\":"<<(p.final?"true":"false")
@@ -62,7 +75,7 @@ unsigned long integer(const char* value){std::string s=value;std::size_t end=0;a
 }
 int main(int argc,char** argv){
  try{
-  if(argc<5){std::cerr<<"Usage: "<<(hadronize_run?"jewel-run-events":"jewel-run-partons")<<" output.jsonl attempts seed vacuum|medium|zero-interaction [new-replay-directory] [--experimental-isr-mpi|--native-mpi|--isr-only] [--compact-hadrons] [--pthat-bias POWER] [--hadrotype 0|1] [--geometry-step FM] [--centrality MIN MAX] [--glauber-events CSV] [--table-energy GEV|jewel] [--longitudinal-boost on|off] [--keep-recoils on|off] [--recoil-rescattering on|off] [--recoil-cuts SOFT HARD] [--angular-ordering 0..5] [--subtraction-radius R] [--put-on-shell 0|1|2] [--jewel-fragmentation] [--pi0-decay on|off] [--decay-tau0-max MM] [--ecm GEV --pt-min GEV --pt-max GEV] [--lhapdf SET/MEMBER] [--lhapdf-hard-a SET/MEMBER] [--lhapdf-hard-b SET/MEMBER] [--hard-alpha-s VALUE --hard-alpha-s-order ORDER] [--isr-alpha-s VALUE --isr-alpha-s-order ORDER] [--alpha-s-nfmax 5|6] [--isr-alpha-s-cmw on|off] [--mpi-alpha-s VALUE --mpi-alpha-s-order ORDER] [--mpi-screening PT0REF ECMREF POWER] [--mpi-double-gaussian FRACTION RADIUS]\nDevelopment PPJJ runner: ISR/MPI off by default; experimental mode is not validated full physics.\n";return 2;}
+  if(argc<5){std::cerr<<"Usage: "<<(hadronize_run?"jewel-run-events":"jewel-run-partons")<<" output.jsonl attempts seed vacuum|medium|zero-interaction [new-replay-directory] [--experimental-isr-mpi|--native-mpi|--isr-only] [--compact-hadrons] [--antenna-plane-v2 V2] [--antenna-plane-qhat GEV2_PER_FM] [--antenna-plane-positive-control] [--antenna-plane-trace] [--pthat-bias POWER] [--hadrotype 0|1] [--geometry-step FM] [--centrality MIN MAX] [--glauber-events CSV] [--table-energy GEV|jewel] [--longitudinal-boost on|off] [--keep-recoils on|off] [--recoil-rescattering on|off] [--recoil-cuts SOFT HARD] [--angular-ordering 0..5] [--subtraction-radius R] [--put-on-shell 0|1|2] [--jewel-fragmentation] [--pi0-decay on|off] [--decay-tau0-max MM] [--ecm GEV --pt-min GEV --pt-max GEV] [--lhapdf SET/MEMBER] [--lhapdf-hard-a SET/MEMBER] [--lhapdf-hard-b SET/MEMBER] [--hard-alpha-s VALUE --hard-alpha-s-order ORDER] [--isr-alpha-s VALUE --isr-alpha-s-order ORDER] [--alpha-s-nfmax 5|6] [--isr-alpha-s-cmw on|off] [--mpi-alpha-s VALUE --mpi-alpha-s-order ORDER] [--mpi-screening PT0REF ECMREF POWER] [--mpi-double-gaussian FRACTION RADIUS]\nDevelopment PPJJ runner: ISR/MPI off by default; experimental mode is not validated full physics.\n";return 2;}
   auto attempts=integer(argv[2]),seed=integer(argv[3]);std::string mode=argv[4];
   if(!attempts||attempts>1000000||!seed||seed>900000000||(mode!="vacuum"&&mode!="medium"&&mode!="zero-interaction"))throw std::invalid_argument("invalid runner arguments");
   if(std::filesystem::exists(argv[1]))throw std::runtime_error("refusing to overwrite output");
@@ -71,6 +84,8 @@ int main(int argc,char** argv){
   std::optional<double> geometry_step;double table_energy=100;std::optional<std::string> table_energy_option;
   bool experimental_isr_mpi=false;
   bool compact_hadrons=false;
+  jewel::AntennaPlaneConfig antenna_plane;
+  bool antenna_v2_seen=false,antenna_qhat_seen=false;
   [[maybe_unused]] bool native_mpi=false;
   bool mpi_isr_only=false;
   [[maybe_unused]] bool mpi_longitudinal_recoil=false;
@@ -98,6 +113,20 @@ int main(int argc,char** argv){
     continue;
    }
    if(option=="--compact-hadrons"){compact_hadrons=true;continue;}
+   if(option=="--antenna-plane-v2"||option=="--antenna-plane-qhat"){
+    const bool strength=option=="--antenna-plane-v2";
+    auto& seen=strength?antenna_v2_seen:antenna_qhat_seen;
+    if(seen||i+1>=argc)throw std::invalid_argument("expected one value for "+option);
+    seen=true;
+    const std::string value=argv[++i];std::size_t parsed=0;
+    const auto number=std::stod(value,&parsed);
+    if(parsed!=value.size()||!std::isfinite(number)||(strength?std::abs(number)>.5:number<0))
+     throw std::invalid_argument("invalid value for "+option);
+    (strength?antenna_plane.v2:antenna_plane.qhat_ref)=number;
+    continue;
+   }
+   if(option=="--antenna-plane-trace"){antenna_plane.trace=true;continue;}
+   if(option=="--antenna-plane-positive-control"){antenna_plane.positive_control=true;continue;}
    if(option=="--isr-only"){
     if(experimental_isr_mpi)throw std::invalid_argument("choose one ISR/MPI mode");
     mpi_isr_only=true;experimental_isr_mpi=true;input_config.initial_state_radiation=true;continue;
@@ -193,6 +222,12 @@ int main(int argc,char** argv){
    else replay_directory=option;
   }
   if(mpi_longitudinal_recoil&&!native_mpi)throw std::invalid_argument("longitudinal recoil requires native MPI");
+  if(antenna_plane.positive_control&&antenna_plane.v2==0)
+   throw std::invalid_argument("antenna-plane positive control requires nonzero v2");
+  if(antenna_plane.trace&&compact_hadrons)
+   throw std::invalid_argument("antenna-plane tracing requires the full event record");
+  if(antenna_plane.tracks_lineage()&&!replay_directory.empty())
+   throw std::invalid_argument("the stock replay fixture does not encode the antenna-plane model");
   if(compact_hadrons&&(!hadronize_run||geometry_step||projection_mode||!replay_directory.empty()))
    throw std::invalid_argument("compact hadrons requires the hadron runner without geometry, on-shell projection or replay export");
   if(!glauber_events.empty()&&(!centrality||mode=="vacuum"))
@@ -255,6 +290,10 @@ int main(int argc,char** argv){
    <<",\"taa_mb_inverse\":"<<glauber->mean_overlap()
    <<",\"taa_fixed_bin_se_mb_inverse\":"<<glauber->overlap_se()<<'}';
   if(compact_hadrons)out<<",\"compact_hadrons\":true";
+  if(antenna_plane.tracks_lineage())out<<",\"antenna_plane\":{\"v2\":"<<antenna_plane.v2
+    <<",\"qhat_ref_GeV2_per_fm\":"<<antenna_plane.qhat_ref
+    <<",\"reference_temperature_GeV\":0.4,\"positive_control\":"<<(antenna_plane.positive_control?"true":"false")
+    <<",\"trace\":"<<(antenna_plane.trace?"true":"false")<<'}';
   if(native_mpi)out<<",\"native_mpi\":true,\"mpi_remnant_policy\":"<<std::quoted(
    mpi_longitudinal_recoil?"longitudinal-rest-frame-recoil":"pythia8-remnants-with-system-recoil");
   if(mpi_isr_only)out<<",\"isr_only\":true";
@@ -292,7 +331,7 @@ int main(int argc,char** argv){
     if(!replay_directory.empty()){stage="replay export";replay_fixture(replay_directory/(std::to_string(attempt)+".input"),prepared,event_lifetime,config.evolution.cross_section_scale,shower_seed,random.checkpoint(),table_b,event_b,table_energy,longitudinal_boost,keep_recoils,scatter_recoils,soft_cut,hard_cut,angular_ordering,mode=="vacuum");}
     jewel::RecoilStorage ledger;stage="cascade";
     const std::optional<double> rebound=geometry||glauber?std::optional<double>(event_b):std::nullopt;
-    auto evolved=physics.evolve(prepared,event_medium,config,event_lifetime,rebound,ledger,random);
+    auto evolved=physics.evolve(prepared,event_medium,config,event_lifetime,rebound,ledger,random,antenna_plane);
     const auto cascade_draws=random.checkpoint();
     std::vector<jewel::GeneratorParticle> hadron_input;std::optional<jewel::HadronizedSnapshot> hadrons;
     if(hadronizer){stage="string construction";hadron_input=physics.strings(prepared.state,*hard,experimental_isr_mpi,keep_recoils,hadrotype,medium_config.max_rapidity,random);

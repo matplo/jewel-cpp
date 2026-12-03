@@ -58,7 +58,7 @@ public:
 
  CascadeResult evolve(PreparedDijet& event,const MediumModel& medium,
   InitialEvolutionConfig config,double lifetime,std::optional<double> impact_parameter,
-  RecoilStorage& ledger,Random& random) const {
+  RecoilStorage& ledger,Random& random,AntennaPlaneConfig antenna_plane = {}) const {
   std::optional<ScatteringRates> rebound;
   if(impact_parameter)rebound.emplace(rates_.with_event_impact_parameter(*impact_parameter));
   const auto& rates=rebound?*rebound:rates_;
@@ -66,7 +66,7 @@ public:
   config.evolution.lifetime=lifetime;config.coherent.lifetime=lifetime;
   InitialScatteringEvolution initial(config,kernels_,branching_,sudakov_,splitting_,pdf_,rates,transfers,medium);
   ScatteringEvolution final(config.evolution,branching_,sudakov_,splitting_,rates,transfers);
-  Cascade cascade({config.evolution,config.coherent.collision,config.coherent.finalization,1000000,true},
+  Cascade cascade({config.evolution,config.coherent.collision,config.coherent.finalization,1000000,true,antenna_plane},
                   initial,final,branching_,medium);
   TransferHistory history;
   history.records.resize(100);

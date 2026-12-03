@@ -6,6 +6,7 @@
 #include <map>
 #include <optional>
 #include "jewel/compression.hpp"
+#include "jewel/antenna_plane.hpp"
 namespace jewel {
 namespace detail {struct CollisionWorkspace;}
 struct ShowerParticle {
@@ -20,6 +21,9 @@ struct ShowerParticle {
  SpaceTime generator_vertex; // Auxiliary V record, distinct from MV production point.
  double decay_time{}, evolution_time{}, fraction{-1}, angle{};
  bool quark_pair{}, angular_required{}, medium_induced{};
+ ParticleId antenna_prong{}; // Original daughter ID, retained through continuation and coherent resplitting.
+ AntennaInteraction antenna_interaction{}; // Committed individual collision at this record's production vertex.
+ std::optional<AntennaPlaneSample> antenna_plane;
 };
 struct ShowerSnapshot {
  std::vector<ShowerParticle> particles;
