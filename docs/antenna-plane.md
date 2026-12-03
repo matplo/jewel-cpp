@@ -133,5 +133,57 @@ See `decision-04.json`, `response.parquet`, `recovery.parquet`, and
 `precision.parquet` for the decision, contrasts, match counts, and per-bin
 precision.
 
+### Softer-branch truth-pair cutflow
+
+The diagnostic reused all 48 saved aliceros shards. It measures the
+split-time trace harmonic ⟨cos(2(φ−axis))⟩ at each cumulative stage.
+The first and successor links were valid for every traced softer entry.
+The kinematic cuts use the stored truth momenta from the checkpoint.
+Means use the checkpoint weights and verified event pairing. The table
+shows fixed control minus off with paired 95% event-bootstrap intervals.
+The raw counts refer to the inclusive traced sample. Kernel eligibility
+requires positive exposure and no prior committed individual interaction
+classified as resolved or unclassified.
+
+| Cumulative selection | Raw entries, off / fixed | Inclusive contrast | Eligible-only contrast |
+|---|---:|---:|---:|
+| All traced softer successors | 174,436 / 174,246 | +0.111 [+0.095, +0.128] | +0.340 [+0.306, +0.377] |
+| First-parent `90 ≤ pT < 110 GeV/c` | 12,534 / 12,619 | +0.135 [+0.107, +0.162] | +0.353 [+0.307, +0.399] |
+| First-parent `\|y\| < 2` | 11,022 / 11,107 | +0.149 [+0.118, +0.178] | +0.358 [+0.310, +0.404] |
+| First-daughter `ΔR < 0.4` | 5,521 / 5,589 | +0.170 [+0.110, +0.222] | +0.337 [+0.283, +0.396] |
+| First split `z_g,1 > 0.2` | 2,157 / 2,191 | +0.155 [+0.034, +0.252] | +0.335 [+0.247, +0.426] |
+| Successor `z_g,2 > 0.2` | 746 / 728 | −0.045 [−0.309, +0.170] | +0.235 [+0.088, +0.381] |
+
+Adding the successor cut changed the inclusive contrast by **−0.200 [−0.363, −0.035]**.
+The weighted eligible fraction in fixed control fell from 54% to 44%.
+The inclusive fixed-control sample finished with 728 raw entries and about
+97 effective entries. The contrast remained positive among eligible pairs
+passing both cuts. For exposure minus off, the inclusive trace contrast
+changed from +0.083 [+0.011, +0.161] after the first
+split to −0.055 [−0.140, +0.033] after the successor cut.
+
+#### Split-time azimuth check
+
+On the fully selected inclusive sample, the trace contrast was
+−0.045 [−0.309, +0.170], and the harmonic from the angle between the two
+stored planes gave −0.028 [−0.310, +0.197].
+The paired difference (stored-plane contrast minus trace contrast) was
++0.017 [−0.034, +0.072]. These observables use different reference planes.
+
+To isolate the successor azimuth, the diagnostic kept the stored first plane
+and successor parent direction and rebuilt the successor plane from the
+traced split-time azimuth. Its harmonic agreed with the stored-plane result
+to numerical precision. The successor plane, transverse momentum at the
+split, and projected sister reference agreed with the trace within the
+diagnostic tolerances on all 2,189 selected pairs across the three modes.
+The event records lack complete split-time four-vectors at both vertices,
+so the check covers the successor azimuth in the stored frame. The largest
+observed inclusive loss occurs when applying the successor cut to the trace
+harmonic. **The full strength scan remains paused.**
+
+The diagnostic script and summary are in
+`/data/ploskon/jewel-angord/antenna-checkpoint/truth-pair-diagnostic/`
+on aliceros (`truth_pair_diagnostic.py` and `summary.json`).
+
 [Interactive collaborator slide](antenna-plane-slide.html) ·
 [Original slide at commit b335749](https://github.com/matplo/jewel-cpp/blob/b335749e9b030deba8fd3f33ca224cadb4a8859e/docs/antenna-plane-slide.html)

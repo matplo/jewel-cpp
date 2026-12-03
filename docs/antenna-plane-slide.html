@@ -245,8 +245,90 @@
     </div>
     <p class="note">The softer contrast was already unresolved after truth-pair cuts. Fixed-control C/A recovered 7 of 728 softer truth pairs at parton level and 0 at hadron level, so the contribution of hadronization remains undetermined.</p>
     <p class="note"><strong>The full strength scan remains paused.</strong></p>
-    <p class="note result-links"><a href="antenna-plane.md#checkpoint-results">Model notes and full checkpoint details</a>
+    <p class="note result-links"><a href="#truth-cutflow">See the softer-branch truth-pair cutflow</a>
+      <a href="antenna-plane.md#checkpoint-results">Model notes and full checkpoint details</a>
       <a href="https://github.com/matplo/jewel-cpp/blob/b335749e9b030deba8fd3f33ca224cadb4a8859e/docs/antenna-plane-slide.html">Original slide in Git</a></p>
+  </section>
+
+  <section class="results" id="truth-cutflow" aria-labelledby="truth-cutflow-title">
+    <h2 id="truth-cutflow-title">The inclusive signal drops at the successor cut</h2>
+    <p class="note">Softer branch · all 48 saved shards · fixed control minus off in the split-time azimuth harmonic</p>
+    <div class="result-grid">
+      <div class="primary">
+        <h3>Change from the successor cut</h3>
+        <p class="estimate">−0.200</p>
+        <p>Inclusive contrast went from +0.155 to −0.045 with z<sub>g,2</sub> &gt; 0.2.<br>Paired 95% interval on the change [−0.363, −0.035].</p>
+        <p>The fully selected eligible pairs still show a positive contrast. The weighted eligible fraction in fixed control falls from 54% to 44%.</p>
+      </div>
+      <div class="response">
+        <h3>Split-time azimuth contrast by cumulative cut</h3>
+        <table aria-label="Softer-branch split-time azimuth contrasts and paired 95% intervals">
+          <thead>
+            <tr><th scope="col">Selection</th><th scope="col">Inclusive</th><th scope="col">Kernel eligible</th></tr>
+          </thead>
+          <tbody>
+          <tr>
+            <th scope="row">All traced successors</th>
+            <td>+0.111 [+0.095, +0.128]
+              <span class="range" aria-hidden="true" style="--low:60.59%; --high:64.24%; --value:62.37%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.340 [+0.306, +0.377]
+              <span class="range" aria-hidden="true" style="--low:84.04%; --high:91.94%; --value:87.74%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Parent p<sub>T</sub> window</th>
+            <td>+0.135 [+0.107, +0.162]
+              <span class="range" aria-hidden="true" style="--low:61.89%; --high:67.95%; --value:64.96%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.353 [+0.307, +0.399]
+              <span class="range" aria-hidden="true" style="--low:84.11%; --high:94.30%; --value:89.22%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Parent |y| &lt; 2</th>
+            <td>+0.149 [+0.118, +0.178]
+              <span class="range" aria-hidden="true" style="--low:63.08%; --high:69.77%; --value:66.53%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.358 [+0.310, +0.404]
+              <span class="range" aria-hidden="true" style="--low:84.42%; --high:94.92%; --value:89.76%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">First-daughter ΔR &lt; 0.4</th>
+            <td>+0.170 [+0.110, +0.222]
+              <span class="range" aria-hidden="true" style="--low:62.18%; --high:74.64%; --value:68.86%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.337 [+0.283, +0.396]
+              <span class="range" aria-hidden="true" style="--low:81.43%; --high:93.98%; --value:87.47%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">First split z<sub>g,1</sub> &gt; 0.2</th>
+            <td>+0.155 [+0.034, +0.252]
+              <span class="range" aria-hidden="true" style="--low:53.83%; --high:78.05%; --value:67.26%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.335 [+0.247, +0.426]
+              <span class="range" aria-hidden="true" style="--low:77.42%; --high:97.30%; --value:87.18%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Successor z<sub>g,2</sub> &gt; 0.2</th>
+            <td class="focus">−0.045 [−0.309, +0.170]
+              <span class="range" aria-hidden="true" style="--low:15.72%; --high:68.88%; --value:45.01%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td class="focus">+0.235 [+0.088, +0.381]
+              <span class="range" aria-hidden="true" style="--low:59.75%; --high:92.35%; --value:76.10%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+        <p class="note">Points and 95% intervals share a scale from −0.45 to +0.45. The dashed line marks zero.</p>
+      </div>
+    </div>
+    <p class="note"><strong>Split-time azimuth check.</strong> Rebuilding the successor plane from the traced azimuth in the stored parent frame reproduced the stored-plane harmonic to numerical precision on the 2,189 selected pairs. A full two-vertex comparison requires split-time four-vectors.</p>
+    <p class="note result-links"><a href="antenna-plane.md#softer-branch-truth-pair-cutflow">Methods and diagnostic files</a>
+      <a href="#results">Back to the reconstruction checkpoint</a></p>
   </section>
 </main>
 <script>
