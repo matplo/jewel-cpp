@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Medium-biased splitting planes · jewel-cpp</title>
+<style>
+  :root {
+    --paper: #f5f3eb;
+    --ink: #142b2e;
+    --muted: #495d5d;
+    --line: #c9d3cb;
+    --teal: #00796e;
+    --rust: #a34425;
+    --stage: #e7ede4;
+    font-family: system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1340px; margin: auto; padding: clamp(18px, 3.7vw, 52px); }
+  .kicker {
+    color: var(--teal); font-size: .77rem; letter-spacing: .13em;
+    font-weight: 750; text-transform: uppercase;
+  }
+  h1 { margin: .12em 0; font-size: clamp(2rem, 5vw, 4.5rem); letter-spacing: -.055em; line-height: 1; }
+  .lede { margin: .75em 0 1.35em; color: var(--muted); max-width: 66ch; line-height: 1.45; }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(18px, 3vw, 40px); }
+  figure { margin: 0; min-width: 0; border-top: 2px solid var(--line); padding-top: 12px; }
+  h2 { font-size: clamp(1.02rem, 2vw, 1.4rem); letter-spacing: -.025em; margin: 0; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: system-ui, sans-serif; fill: var(--ink); font-size: 15px; }
+  svg .small { fill: var(--muted); font-size: 13px; }
+  svg .accent { fill: var(--teal); font-weight: 700; }
+  figcaption { color: var(--muted); line-height: 1.45; font-size: .9rem; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0 0; }
+  button {
+    color: var(--ink); font: inherit; font-size: .88rem; line-height: 1.25;
+    border: 1px solid #879f96; border-radius: 5px; padding: 8px 11px;
+    background: transparent; cursor: pointer;
+  }
+  button[aria-pressed="true"] { color: white; background: var(--teal); border-color: var(--teal); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+  .readout { min-height: 2.7em; margin: .2em 0 0; font-variant-numeric: tabular-nums; }
+  .chain {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 14px 25px; list-style: none; padding: 14px 18px; margin: 0;
+    background: var(--stage);
+  }
+  .chain li { position: relative; font-size: .92rem; line-height: 1.4; color: var(--muted); }
+  .chain li + li::before { content: "→"; position: absolute; left: -20px; color: var(--teal); }
+  .chain strong { color: var(--ink); display: block; }
+  .checkpoint { margin-top: 24px; }
+  .checkpoint h2 { margin-bottom: 9px; }
+  .note { color: var(--muted); margin: .65em 0 0; font-size: .9rem; line-height: 1.4; }
+  a { color: var(--teal); text-underline-offset: 2px; }
+  .results { margin-top: 42px; padding-top: 20px; border-top: 2px solid var(--line); }
+  .results h2 { font-size: clamp(1.6rem, 3vw, 2.6rem); }
+  .result-grid {
+    display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr);
+    gap: clamp(20px, 4vw, 52px); margin-top: 16px;
+  }
+  .primary { background: var(--stage); padding: 20px; align-self: start; }
+  .primary p { margin: .55em 0 0; line-height: 1.45; }
+  .primary .estimate {
+    color: var(--teal); font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 720; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+  }
+  .response h3 { margin: 0 0 .4em; font-size: 1.1rem; }
+  .response table {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+    font-size: .88rem; text-align: left; font-variant-numeric: tabular-nums;
+  }
+  .response th, .response td { padding: 8px 6px; vertical-align: top; }
+  .response thead { border-bottom: 1px solid var(--line); }
+  .response tbody tr + tr { border-top: 1px solid var(--line); }
+  .response th:first-child { width: 23%; padding-left: 0; }
+  .response td { color: var(--muted); }
+  .response .focus { color: var(--ink); font-weight: 650; }
+  .range {
+    position: relative; display: block; height: 14px; margin: .3em 0 .1em;
+    color: var(--teal);
+  }
+  .response td:last-child .range { color: var(--rust); }
+  .range::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+    border-left: 1px dashed #879f96;
+  }
+  .interval {
+    position: absolute; left: var(--low); right: calc(100% - var(--high));
+    top: 6px; border-top: 2px solid currentColor;
+  }
+  .point {
+    position: absolute; left: var(--value); top: 3px; transform: translateX(-50%);
+    width: 8px; height: 8px; border: 4px solid currentColor; border-radius: 50%;
+  }
+  .result-links { display: flex; flex-wrap: wrap; gap: .35em 1.2em; }
+  @media (max-width: 760px) { .result-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .panels { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) {
+    .chain { grid-template-columns: 1fr; gap: 10px; }
+    .chain li + li::before { content: none; }
+    button { min-height: 42px; }
+  }
+  @media print {
+    @page { size: landscape; margin: 8mm; }
+    main { max-width: none; padding: 0; }
+    .panels { grid-template-columns: 1fr 1fr; }
+    .chain { grid-template-columns: repeat(3, 1fr); }
+    figure, .checkpoint, .result-grid { break-inside: avoid; }
+    .results { break-before: page; margin-top: 0; border-top: 0; }
+    button[aria-pressed="true"] { color: var(--ink); font-weight: bold; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">jewel-cpp · Experimental shower kernel</div>
+    <h1>Medium-biased splitting planes</h1>
+    <p class="lede">An opt-in model that uses the temperature along a shower prong’s formation path and JEWEL’s dipole-resolution history to bias the next splitting azimuth.</p>
+  </header>
+  <div class="panels">
+    <figure>
+      <h2>Where it acts in the shower</h2>
+      <svg viewBox="0 0 510 257" role="img" aria-labelledby="shower-title shower-desc">
+        <title id="shower-title">Successor splitting in the medium</title>
+        <desc id="shower-desc">Two prongs leave the first split. The path to the upper prong’s successor integrates the medium temperature. The original sister prong sets the reference azimuth.</desc>
+        <defs>
+          <radialGradient id="medium">
+            <stop offset="0" stop-color="#7cbfae" stop-opacity=".64"/>
+            <stop offset=".62" stop-color="#a7cbb3" stop-opacity=".43"/>
+            <stop offset="1" stop-color="#c4d3ad" stop-opacity=".04"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="251" cy="137" rx="218" ry="100" fill="url(#medium)"/>
+        <g fill="none" stroke="#69978a" stroke-opacity=".45">
+          <ellipse cx="251" cy="137" rx="204" ry="91"/>
+          <ellipse cx="251" cy="137" rx="151" ry="68"/>
+        </g>
+        <text x="43" y="55" class="small">Expanding medium · schematic</text>
+        <path d="M32 149 H118 L305 199" fill="none" stroke="#384e50" stroke-width="2.5"/>
+        <path d="M118 149 L324 101" fill="none" stroke="#00796e" stroke-width="6" stroke-linecap="round"/>
+        <path d="M324 101 L460 62 M324 101 L453 128" fill="none" stroke="#384e50" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="118" cy="149" r="6" fill="#142b2e"/>
+        <circle cx="324" cy="101" r="7" fill="#00796e" stroke="#f5f3eb" stroke-width="2"/>
+        <text x="44" y="177">First split</text>
+        <text x="150" y="101" class="accent">Formation chord</text>
+        <text x="348" y="48">Successor split</text>
+        <text x="235" y="224">Original sister prong</text>
+        <text x="235" y="243" class="small">Sets the reference azimuth</text>
+      </svg>
+      <figcaption>Integrate the local (T / 0.4 GeV)³ along the highlighted chord. A prior committed resolution or unclassified individual collision switches the bias off for that dipole.</figcaption>
+    </figure>
+
+    <figure>
+      <h2>How the azimuth draw changes</h2>
+      <div class="controls" role="group" aria-label="Azimuth kernel mode">
+        <button type="button" data-mode="off" aria-pressed="false">Off</button>
+        <button type="button" data-mode="exposure" aria-pressed="true">Exposure</button>
+        <button type="button" data-mode="fixed" aria-pressed="false">Fixed control</button>
+      </div>
+      <svg viewBox="0 0 510 213" role="img" aria-labelledby="density-title density-desc">
+        <title id="density-title">Relative probability density of the successor azimuth</title>
+        <desc id="density-desc">In exposure mode this example peaks at alignment with the antenna plane. The uniform reference density is one.</desc>
+        <text x="47" y="17" class="small">Density relative to uniform</text>
+        <path d="M47 30 V151 H485" fill="none" stroke="#879f96"/>
+        <path d="M47 99 H485 M266 30 V151" fill="none" stroke="#879f96" stroke-dasharray="4 4"/>
+        <text x="38" y="156" class="small" text-anchor="end">0</text>
+        <text x="38" y="104" class="small" text-anchor="end">1</text>
+        <text x="38" y="52" class="small" text-anchor="end">2</text>
+        <path id="curve" d="M47 117 Q101.75 117 156.5 99 T266 81 T375.5 99 T485 117" fill="none" stroke="#00796e" stroke-width="3" stroke-linecap="round"/>
+        <text x="47" y="174" class="small" text-anchor="middle">−90°</text>
+        <text x="266" y="174" class="small" text-anchor="middle">0°</text>
+        <text x="485" y="174" class="small" text-anchor="middle">90°</text>
+        <text x="266" y="196" text-anchor="middle">Azimuth relative to the antenna plane</text>
+      </svg>
+      <figcaption id="readout" class="readout" aria-live="polite">Illustrative eligible split · v₂ = 0.175 when the exposure Q²<sub>form</sub> equals k²<sub>⊥</sub> and v₂<sup>max</sup> = 0.35.</figcaption>
+    </figure>
+  </div>
+
+  <section class="checkpoint" aria-labelledby="checkpoint-title">
+    <h2 id="checkpoint-title">Does the injected signal survive reconstruction?</h2>
+    <ol class="chain">
+      <li><strong>Generator truth</strong>Compare the measured azimuth harmonic with the applied v₂.</li>
+      <li><strong>Parton jets</strong>Recluster and measure the angle between successive Soft Drop planes.</li>
+      <li><strong>Hadron jets</strong>Repeat after hadronization with the same cuts and track pass fractions.</li>
+    </ol>
+    <p class="note">Checkpoint in 0–10% Pb–Pb at 5.02 TeV. The primary test is the paired fixed-control minus off softer-branch harmonic in C/A jets at 90–110 GeV/<i>c</i>. <a href="#results">See the checkpoint results</a></p>
+  </section>
+
+  <section class="results" id="results" aria-labelledby="results-title">
+    <h2 id="results-title">The hadron-level interval spans zero</h2>
+    <p class="note">Three modes · 32,000 hard attempts per mode · 0–10% Pb–Pb at 5.02 TeV</p>
+    <div class="result-grid">
+      <div class="primary">
+        <h3>Hadron C/A · softer branch</h3>
+        <p class="estimate">−0.0089</p>
+        <p>Fixed control minus off in ⟨cos(2ΔΨ)⟩<br>95% interval [−0.074, +0.055]</p>
+        <p><strong>Paired SE 0.0334</strong> · target 0.036</p>
+        <p>90–110 GeV/<i>c</i> · all formation-time bins</p>
+      </div>
+
+      <div class="response">
+        <h3>Fixed control minus off by stage</h3>
+        <p class="note">The measured harmonic at eligible vertices was 0.339 (harder) and 0.346 (softer), with 0.350 applied on both.</p>
+        <table aria-label="Splitting-plane harmonic contrasts with 95% intervals">
+          <thead>
+            <tr><th scope="col">Level</th><th scope="col">Harder branch</th><th scope="col">Softer branch</th></tr>
+          </thead>
+          <tbody>
+          <tr>
+            <th scope="row">Selected truth pairs</th>
+            <td>+0.215 [+0.096, +0.344]
+              <span class="range" aria-hidden="true" style="--low:63.71%; --high:99.14%; --value:80.71%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>−0.028 [−0.310, +0.197]
+              <span class="range" aria-hidden="true" style="--low:5.71%; --high:78.14%; --value:46.00%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Parton C/A jets</th>
+            <td>+0.037 [−0.077, +0.152]
+              <span class="range" aria-hidden="true" style="--low:39.00%; --high:71.71%; --value:55.29%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.088 [−0.043, +0.214]
+              <span class="range" aria-hidden="true" style="--low:43.86%; --high:80.57%; --value:62.57%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Hadron C/A jets</th>
+            <td>+0.008 [−0.057, +0.075]
+              <span class="range" aria-hidden="true" style="--low:41.86%; --high:60.71%; --value:51.14%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td class="focus">−0.009 [−0.074, +0.055]
+              <span class="range" aria-hidden="true" style="--low:39.43%; --high:57.86%; --value:48.71%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+        <p class="note">Points show the estimates. Lines show 95% intervals on a shared scale from −0.35 to +0.35, with zero dashed.</p>
+      </div>
+    </div>
+    <p class="note">The softer contrast was already unresolved after truth-pair cuts. Fixed-control C/A recovered 7 of 728 softer truth pairs at parton level and 0 at hadron level, so the contribution of hadronization remains undetermined.</p>
+    <p class="note"><strong>The full strength scan remains paused.</strong></p>
+    <p class="note result-links"><a href="#truth-cutflow">See the softer-branch truth-pair cutflow</a>
+      <a href="antenna-plane.md#checkpoint-results">Model notes and full checkpoint details</a>
+      <a href="https://github.com/matplo/jewel-cpp/blob/b335749e9b030deba8fd3f33ca224cadb4a8859e/docs/antenna-plane-slide.html">Original slide in Git</a></p>
+  </section>
+
+  <section class="results" id="truth-cutflow" aria-labelledby="truth-cutflow-title">
+    <h2 id="truth-cutflow-title">The inclusive signal drops at the successor cut</h2>
+    <p class="note">Softer branch · all 48 saved shards · fixed control minus off in the split-time azimuth harmonic</p>
+    <div class="result-grid">
+      <div class="primary">
+        <h3>Change from the successor cut</h3>
+        <p class="estimate">−0.200</p>
+        <p>Inclusive contrast went from +0.155 to −0.045 with z<sub>g,2</sub> &gt; 0.2.<br>Paired 95% interval on the change [−0.363, −0.035].</p>
+        <p>The fully selected eligible pairs still show a positive contrast. The weighted eligible fraction in fixed control falls from 54% to 44%.</p>
+      </div>
+      <div class="response">
+        <h3>Split-time azimuth contrast by cumulative cut</h3>
+        <table aria-label="Softer-branch split-time azimuth contrasts and paired 95% intervals">
+          <thead>
+            <tr><th scope="col">Selection</th><th scope="col">Inclusive</th><th scope="col">Kernel eligible</th></tr>
+          </thead>
+          <tbody>
+          <tr>
+            <th scope="row">All traced successors</th>
+            <td>+0.111 [+0.095, +0.128]
+              <span class="range" aria-hidden="true" style="--low:60.59%; --high:64.24%; --value:62.37%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.340 [+0.306, +0.377]
+              <span class="range" aria-hidden="true" style="--low:84.04%; --high:91.94%; --value:87.74%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Parent p<sub>T</sub> window</th>
+            <td>+0.135 [+0.107, +0.162]
+              <span class="range" aria-hidden="true" style="--low:61.89%; --high:67.95%; --value:64.96%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.353 [+0.307, +0.399]
+              <span class="range" aria-hidden="true" style="--low:84.11%; --high:94.30%; --value:89.22%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Parent |y| &lt; 2</th>
+            <td>+0.149 [+0.118, +0.178]
+              <span class="range" aria-hidden="true" style="--low:63.08%; --high:69.77%; --value:66.53%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.358 [+0.310, +0.404]
+              <span class="range" aria-hidden="true" style="--low:84.42%; --high:94.92%; --value:89.76%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">First-daughter ΔR &lt; 0.4</th>
+            <td>+0.170 [+0.110, +0.222]
+              <span class="range" aria-hidden="true" style="--low:62.18%; --high:74.64%; --value:68.86%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.337 [+0.283, +0.396]
+              <span class="range" aria-hidden="true" style="--low:81.43%; --high:93.98%; --value:87.47%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">First split z<sub>g,1</sub> &gt; 0.2</th>
+            <td>+0.155 [+0.034, +0.252]
+              <span class="range" aria-hidden="true" style="--low:53.83%; --high:78.05%; --value:67.26%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td>+0.335 [+0.247, +0.426]
+              <span class="range" aria-hidden="true" style="--low:77.42%; --high:97.30%; --value:87.18%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Successor z<sub>g,2</sub> &gt; 0.2</th>
+            <td class="focus">−0.045 [−0.309, +0.170]
+              <span class="range" aria-hidden="true" style="--low:15.72%; --high:68.88%; --value:45.01%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+            <td class="focus">+0.235 [+0.088, +0.381]
+              <span class="range" aria-hidden="true" style="--low:59.75%; --high:92.35%; --value:76.10%"><span class="interval"></span><span class="point"></span></span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+        <p class="note">Points and 95% intervals share a scale from −0.45 to +0.45. The dashed line marks zero.</p>
+      </div>
+    </div>
+    <p class="note"><strong>Split-time azimuth check.</strong> Rebuilding the successor plane from the traced azimuth in the stored parent frame reproduced the stored-plane harmonic to numerical precision on the 2,189 selected pairs. A full two-vertex comparison requires split-time four-vectors.</p>
+    <p class="note result-links"><a href="#successor-thresholds">Compare successor thresholds</a>
+      <a href="antenna-plane.md#softer-branch-truth-pair-cutflow">Methods and diagnostic files</a>
+      <a href="#results">Back to the reconstruction checkpoint</a></p>
+  </section>
+
+  <section class="results" id="successor-thresholds" aria-labelledby="successor-thresholds-title">
+    <h2 id="successor-thresholds-title">A looser successor cut improves precision</h2>
+    <p class="note">64,000 saved attempts per mode · first-split z<sub>g,1</sub> &gt; 0.20</p>
+    <div class="result-grid">
+      <div class="primary">
+        <h3>Hadron C/A · fixed control</h3>
+        <p>Lowering z<sub>g,2</sub> from 0.20 to 0.10 reduced the paired SE from 0.026 to 0.021.</p>
+        <p>Paired change in the contrast <strong>+0.003 [−0.029, +0.036]</strong>.</p>
+      </div>
+      <div class="response">
+        <h3>Hadron C/A harmonic contrasts with pointwise 95% intervals</h3>
+        <table aria-label="Hadron-level C/A contrasts by successor threshold">
+          <thead>
+            <tr><th scope="col">Minimum z<sub>g,2</sub></th><th scope="col">Fixed minus off</th><th scope="col">Exposure minus off</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">0.10</th><td>−0.046 [−0.090, −0.005]</td><td>−0.042 [−0.083, −0.005]</td></tr>
+            <tr><th scope="row">0.15</th><td>−0.041 [−0.090, +0.003]</td><td>−0.046 [−0.088, +0.002]</td></tr>
+            <tr><th scope="row">0.20</th><td>−0.050 [−0.103, +0.001]</td><td>−0.049 [−0.096, −0.001]</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Kernel-eligible truth pairs retained a positive fixed-control contrast at all three cuts. The inclusive parton contrasts and all generalized k<sub>t</sub> hadron contrasts had intervals spanning zero.</p>
+      </div>
+    </div>
+    <p class="note result-links"><a href="antenna-plane.md#softer-successor-threshold-comparison">Truth, parton and hadron results</a>
+      <a href="#truth-cutflow">Back to the truth-pair cutflow</a></p>
+  </section>
+</main>
+<script>
+  const modes = {
+    off: {
+      v2: 0,
+      detail: "Off · v₂ = 0 and the azimuth draw is uniform.",
+      description: "The off mode has uniform relative density of one."
+    },
+    exposure: {
+      v2: 0.175,
+      detail: "Illustrative eligible split · v₂ = 0.175 when the formation exposure equals the squared splitting transverse momentum and v₂ max = 0.35.",
+      description: "For this example the exposure-weighted relative density ranges from 0.65 to 1.35 and peaks at alignment."
+    },
+    fixed: {
+      v2: 0.35,
+      detail: "Fixed control · v₂ = 0.35 at eligible vertices with positive exposure.",
+      description: "The fixed control relative density ranges from 0.30 to 1.70 and peaks at alignment."
+    }
+  };
+  const buttons = document.querySelectorAll("[data-mode]");
+  const curve = document.getElementById("curve");
+  const readout = document.getElementById("readout");
+  const densityDescription = document.getElementById("density-desc");
+
+  function selectMode(name, announce = true) {
+    const mode = modes[name];
+    const commands = Array.from({ length: 121 }, (_, i) => {
+      const fraction = i / 120;
+      const phi = Math.PI * (fraction - 0.5);
+      const relativeDensity = 1 + 2 * mode.v2 * Math.cos(2 * phi);
+      const x = 47 + 438 * fraction;
+      const y = 151 - 52 * relativeDensity;
+      return (i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2);
+    });
+    curve.setAttribute("d", commands.join(" "));
+    buttons.forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.mode === name));
+    });
+    if (announce) readout.textContent = mode.detail;
+    densityDescription.textContent = mode.description;
+  }
+
+  buttons.forEach(button => {
+    button.addEventListener("click", () => selectMode(button.dataset.mode));
+  });
+  selectMode("exposure", false);
+</script>
+</body>
+</html>

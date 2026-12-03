@@ -31,6 +31,7 @@ void TransferSampler::sample(ShowerState& state,ParticleId projectile,ParticleId
  if(recalc)require(slot<history.records.size(),"missing transfer to recalculate");
  else if(slot>=history.records.size())history.records.resize(slot+1);
  auto& record=history.records[slot];
+ if(!recalc)record.resolves_antenna=0;
  if(recalc)require(std::isfinite(record.invariant)&&record.invariant<=0,"invalid stored transfer invariant");
  if(recalc){history.sum={};history.sum_squared=0;}
  auto birth=leg.particle.production;

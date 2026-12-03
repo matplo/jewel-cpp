@@ -16,6 +16,10 @@ Cascade::Cascade(CascadeConfig config,const InitialScatteringEvolution& initial,
  const BranchingSampler& branching,const Medium& medium):config_(config),initial_(initial),final_(final),branching_(branching),medium_(medium){
  if(config.maximum_branch_calls==0||!std::isfinite(config.evolution.lifetime)||config.evolution.lifetime<0)
   throw std::domain_error("invalid cascade configuration");
+ const auto& plane=config.antenna_plane;
+ if(!std::isfinite(plane.v2)||std::abs(plane.v2)>.5||!std::isfinite(plane.qhat_ref)||plane.qhat_ref<0)
+  throw std::domain_error("invalid antenna-plane strength or qhat");
+ if(config.evolution.cross_section_scale==0)config_.antenna_plane.qhat_ref=0;
  config_.collision.cutoff=config.evolution.cutoff;config_.collision.mass_scale=config.evolution.mass_scale;
  config_.finalization.formation_factor=config.evolution.formation_factor;
 }
@@ -41,7 +45,7 @@ void Cascade::branch(ShowerState& state,ParticleId selected,ParticleId scratch,T
  double left=formation-leg.evolution_time,total=0;state.at(line).medium_induced=false;
  if(left<=1e-6||leg.evolution_time<0){
   if(radiation){
-   auto size=state.particles().size();make_splitting(state,line,branching_,medium_,e.formation_factor,random);
+   auto size=state.particles().size();make_splitting(state,line,branching_,medium_,e.formation_factor,random,config_.antenna_plane);
    if(state.discarded)return;
    if(state.particles().size()>size){
     const auto mother=state.at(line);const auto& p=mother.particle.momentum;

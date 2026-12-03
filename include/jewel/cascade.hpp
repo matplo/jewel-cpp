@@ -10,6 +10,7 @@ struct CascadeConfig {
  CollisionFinalizationConfig finalization;
  std::size_t maximum_branch_calls{1000000};
  bool compress_records{false};
+ AntennaPlaneConfig antenna_plane;
 };
 // Read-only diagnostic callback: branch count, zero-based scheduling slot, before/after.
 using CascadeObserver = std::function<void(std::size_t,std::size_t,bool,const ShowerState&)>;

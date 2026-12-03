@@ -95,6 +95,16 @@ Both examples use `hepyy.load(["jewel_cpp", "fastjet"])`. Each call to `jewel_cp
 
 The in-process API uses the same JEWEL cascade and string preparation as the command-line runner. It supports vacuum, a fixed-impact-parameter expanding medium, and a zero-interaction control. Set `config.mode = "medium"` and `config.impact_parameter_fm` for the expanding medium. Configure the proton hard input, PDFs, ISR and Pythia8 MPI through `config.input`. Final particles use GeV. Use the command-line runner for Glauber event sampling, native MPI, geometry sidecars, and thermal subtraction.
 
+### Experimental antenna-plane kernel
+
+The native runner can use the local medium to bias a successor splitting's
+azimuth relative to its original antenna plane. The spin-independent model is
+off by default. It integrates the temperature along the formation chord and
+uses the committed JEWEL dipole-resolution history at the splitting decision.
+
+- [Model, runner flags, and validation](docs/antenna-plane.md)
+- [Interactive collaborator slide](docs/antenna-plane-slide.html) (open locally in a browser)
+
 ### Jet-aligned medium geometry
 
 The [medium geometry notebook](examples/jewel_medium_geometry.ipynb) generates a
