@@ -327,8 +327,37 @@
       </div>
     </div>
     <p class="note"><strong>Split-time azimuth check.</strong> Rebuilding the successor plane from the traced azimuth in the stored parent frame reproduced the stored-plane harmonic to numerical precision on the 2,189 selected pairs. A full two-vertex comparison requires split-time four-vectors.</p>
-    <p class="note result-links"><a href="antenna-plane.md#softer-branch-truth-pair-cutflow">Methods and diagnostic files</a>
+    <p class="note result-links"><a href="#successor-thresholds">Compare successor thresholds</a>
+      <a href="antenna-plane.md#softer-branch-truth-pair-cutflow">Methods and diagnostic files</a>
       <a href="#results">Back to the reconstruction checkpoint</a></p>
+  </section>
+
+  <section class="results" id="successor-thresholds" aria-labelledby="successor-thresholds-title">
+    <h2 id="successor-thresholds-title">A looser successor cut improves precision</h2>
+    <p class="note">64,000 saved attempts per mode · first-split z<sub>g,1</sub> &gt; 0.20</p>
+    <div class="result-grid">
+      <div class="primary">
+        <h3>Hadron C/A · fixed control</h3>
+        <p>Lowering z<sub>g,2</sub> from 0.20 to 0.10 reduced the paired SE from 0.026 to 0.021.</p>
+        <p>Paired change in the contrast <strong>+0.003 [−0.029, +0.036]</strong>.</p>
+      </div>
+      <div class="response">
+        <h3>Hadron C/A harmonic contrasts with pointwise 95% intervals</h3>
+        <table aria-label="Hadron-level C/A contrasts by successor threshold">
+          <thead>
+            <tr><th scope="col">Minimum z<sub>g,2</sub></th><th scope="col">Fixed minus off</th><th scope="col">Exposure minus off</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">0.10</th><td>−0.046 [−0.090, −0.005]</td><td>−0.042 [−0.083, −0.005]</td></tr>
+            <tr><th scope="row">0.15</th><td>−0.041 [−0.090, +0.003]</td><td>−0.046 [−0.088, +0.002]</td></tr>
+            <tr><th scope="row">0.20</th><td>−0.050 [−0.103, +0.001]</td><td>−0.049 [−0.096, −0.001]</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Kernel-eligible truth pairs retained a positive fixed-control contrast at all three cuts. The inclusive parton contrasts and all generalized k<sub>t</sub> hadron contrasts had intervals spanning zero.</p>
+      </div>
+    </div>
+    <p class="note result-links"><a href="antenna-plane.md#softer-successor-threshold-comparison">Truth, parton and hadron results</a>
+      <a href="#truth-cutflow">Back to the truth-pair cutflow</a></p>
   </section>
 </main>
 <script>

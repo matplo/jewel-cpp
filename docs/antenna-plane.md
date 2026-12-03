@@ -185,5 +185,41 @@ The diagnostic script and summary are in
 `/data/ploskon/jewel-angord/antenna-checkpoint/truth-pair-diagnostic/`
 on aliceros (`truth_pair_diagnostic.py` and `summary.json`).
 
+### Softer-successor threshold comparison
+
+This follow-up reprocessed the saved 64,000-attempt-per-mode checkpoint
+(96 shards) with the same kinematic cuts, first-split requirement
+`z_g,1 > 0.20`, and formation-time bins. Only the minimum `z_g,2`
+of the immediate softer successor varied. The 0.20 results reproduced
+the frozen checkpoint. The tables show differences in
+⟨cos(2ΔΨ)⟩ with pointwise paired 95% event-bootstrap intervals,
+inclusive in formation time.
+
+| Successor threshold | Fixed minus off, inclusive truth | Fixed minus off, eligible truth | Fixed minus off, parton C/A | Fixed minus off, hadron C/A |
+|---:|---:|---:|---:|---:|
+| 0.10 | +0.086 [−0.019, +0.167] | +0.260 [+0.182, +0.334] | −0.006 [−0.089, +0.077] | −0.046 [−0.090, −0.005] |
+| 0.15 | +0.089 [−0.046, +0.188] | +0.284 [+0.193, +0.365] | −0.027 [−0.115, +0.066] | −0.041 [−0.090, +0.003] |
+| 0.20 | +0.045 [−0.123, +0.167] | +0.252 [+0.145, +0.346] | −0.017 [−0.120, +0.080] | −0.050 [−0.103, +0.001] |
+
+| Successor threshold | Exposure minus off, inclusive truth | Exposure minus off, parton C/A | Exposure minus off, hadron C/A |
+|---:|---:|---:|---:|
+| 0.10 | +0.040 [−0.011, +0.086] | −0.022 [−0.091, +0.056] | −0.042 [−0.083, −0.005] |
+| 0.15 | +0.051 [−0.007, +0.101] | −0.027 [−0.102, +0.062] | −0.046 [−0.088, +0.002] |
+| 0.20 | +0.042 [−0.024, +0.097] | −0.040 [−0.116, +0.050] | −0.049 [−0.096, −0.001] |
+
+The eligible truth contrast stayed positive in fixed control across all
+three cuts. At hadron level, loosening the cut to 0.10 lowered the C/A
+fixed-control SE from 0.026 to 0.021. The paired change from 0.20 to 0.10
+was **+0.003 [−0.029, +0.036]**.
+With generalized `k_t` (`p=0.5`), parton and hadron intervals included
+zero for both active modes at each threshold. The C/A interval at 0.10 is
+pointwise across the thresholds and reclusterers.
+**The full strength scan remains paused.**
+
+The analysis script and full summary, including formation-time bins,
+effective counts, and pass fractions, are in
+`/data/ploskon/jewel-angord/antenna-checkpoint/successor-cuts-008/`
+on aliceros.
+
 [Interactive collaborator slide](antenna-plane-slide.html) ·
 [Original slide at commit b335749](https://github.com/matplo/jewel-cpp/blob/b335749e9b030deba8fd3f33ca224cadb4a8859e/docs/antenna-plane-slide.html)
