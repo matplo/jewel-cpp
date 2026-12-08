@@ -1,0 +1,227 @@
+{
+  "baseline_jewel_cpp_commit": "190be0d0994435fbb7c84a4b568cf782959831cc",
+  "fixed_source_sha256": {
+    "coherent_evolution.cpp": "fd545497c5e2326eca8069166bad813b9dd623b0334b07b9eba8c0467dc68541",
+    "initial_evolution.cpp": "298ceeb6878898c9b2493a34d46571887ff80c68927b5b95caec5a2c53c3117d",
+    "recoil.cpp": "ffd0b8699329468437f014a0e3cb59ec32def662a7c62b1d44e425c70ab4f8c4"
+  },
+  "runner_sha256": "bb193291bec5d698532bc430e13bbcd7065becf12bfef16b2231719c6b5c81bc",
+  "hard_input_sha256": "bb2920e3bcec990a4813b3422a00472130fdcd72252ba8dcf4108082ac1175b9",
+  "events_per_mode": {
+    "medium": 128,
+    "zero_interaction": 128,
+    "recoils_on": 128
+  },
+  "unchanged_physics_compared_to_original": [
+    "weights",
+    "rng_draws",
+    "shower_record",
+    "hadronization_input",
+    "hadronized_output"
+  ],
+  "four_mom_sub_all_tags": {
+    "max_event_residual_gev": 9.094947017729282e-13,
+    "max_jet_residual_gev": 3.410605131648481e-13,
+    "max_corrected_event_vs_shared_input_gev": 3.749080945449068e-07,
+    "max_hadronization_residual_gev": 3.749022852161943e-07,
+    "thermal_tags": 15559,
+    "thermal_tags_in_ghost_only_jets": 1365,
+    "selected_spacelike_jets": 31,
+    "jets_with_undefined_y_above_pt_cut": 0
+  },
+  "collision_match": {
+    "max_thermal_match_component_gev": 2.2936548660368317e-08,
+    "unused_tags": 0,
+    "affected_events": 0
+  },
+  "original_four_mom_sub_all_tags": {
+    "max_event_residual_gev": 9.094947017729282e-13,
+    "max_jet_residual_gev": 3.410605131648481e-13,
+    "max_corrected_event_vs_shared_input_gev": 38.39647054336092,
+    "max_hadronization_residual_gev": 3.749022852161943e-07,
+    "thermal_tags": 15754,
+    "thermal_tags_in_ghost_only_jets": 1380,
+    "selected_spacelike_jets": 31,
+    "jets_with_undefined_y_above_pt_cut": 0
+  },
+  "original_collision_match": {
+    "max_thermal_match_component_gev": 2.2936548660368317e-08,
+    "unused_tags": 195,
+    "affected_events": 56
+  },
+  "constituent_subtraction_max_component_gev": {
+    "px": 2.1191716162316303,
+    "py": 1.8546854699456075,
+    "pz": 60.12911456383484,
+    "energy": 63.396951975214506
+  },
+  "spectra_match_original_retained_collision_4momsub": true,
+  "spectrum_edges_gev": [
+    60.0,
+    100.0,
+    140.0,
+    180.0,
+    220.0,
+    260.0
+  ],
+  "ratios_to_zero_interaction": [
+    1.0029958662381262,
+    1.4762374259389501,
+    0.9415872546225462,
+    0.5762816403818473,
+    0.7533136069024745
+  ],
+  "ratio_95_percent_intervals": [
+    [
+      0.6702312400826042,
+      1.4207126800028032
+    ],
+    [
+      1.1988999252627228,
+      1.9518228387922343
+    ],
+    [
+      0.8163846608865492,
+      1.0699032312441972
+    ],
+    [
+      0.4317140464112854,
+      0.7402546299648342
+    ],
+    [
+      0.38650631290419674,
+      1.4292044945043956
+    ]
+  ],
+  "native_run_header": {
+    "type": "run",
+    "schema": "jewel-hadron-development-v1",
+    "scope": "experimental PPJJ ISR+MPI; incomplete topology and cascade validation",
+    "experimental_isr_mpi": true,
+    "inactive_nonparton_time_policy": "medium-lifetime-placeholder-preserve-source-draw",
+    "hard_colour_angle_policy": "not-evaluated-veto-disabled",
+    "medium_backend": "expanding",
+    "mpi_channel_policy": "outgoing-flavour",
+    "mode": "medium",
+    "attempts_requested": 128,
+    "seed": 850010000,
+    "pythia_version": 8317,
+    "table_lifetime_fm": 59.69288744167615,
+    "table_energy_gev": 1580.1221902551251,
+    "table_energy_prescription": "jewel-eovest",
+    "table_impact_parameter_fm": 4.61832287602,
+    "geometry_seed": 850510000,
+    "angular_ordering": 0,
+    "first_angle_ordering": false,
+    "coherence": true,
+    "keep_recoils": true,
+    "recoil_rescattering": false,
+    "recoil_soft_cut_3T": 0,
+    "recoil_hard_cut_3T": 0,
+    "longitudinal_scatterer_boost": true,
+    "compression": true,
+    "pythia_settings": [
+      "Tune:pp = 14",
+      "Beams:idA = 2212",
+      "Beams:idB = 2212",
+      "Beams:eCM = 5020",
+      "HardQCD:all = on",
+      "PhaseSpace:pTHatMin = 155",
+      "PhaseSpace:pTHatMax = 230",
+      "PDF:pSet = LHAPDF6:CT14nlo/0",
+      "HadronLevel:all = off",
+      "PartonLevel:FSR = off",
+      "PartonLevel:ISR = on",
+      "PartonLevel:MPI = off",
+      "Check:event = on",
+      "Random:setSeed = on",
+      "Random:seed = 850010000",
+      "Init:showChangedSettings = off",
+      "Init:showChangedParticleData = off",
+      "Init:showProcesses = off",
+      "Next:numberShowInfo = 0",
+      "Next:numberShowProcess = 0",
+      "Next:numberShowEvent = 0",
+      "PhaseSpace:bias2Selection = on",
+      "PhaseSpace:bias2SelectionPow = 4",
+      "PhaseSpace:bias2SelectionRef = 1",
+      "SigmaProcess:alphaSvalue = 0.11754434294459773",
+      "SigmaProcess:alphaSorder = 1",
+      "SpaceShower:alphaSvalue = 0.11754434294459773",
+      "SpaceShower:alphaSorder = 1",
+      "StandardModel:alphaSnfmax = 5",
+      "SpaceShower:alphaSuseCMW = off"
+    ],
+    "hadronization": true,
+    "hadrotype": 0,
+    "hadronizer_settings": [
+      "Tune:pp = 14",
+      "ProcessLevel:all = off",
+      "PartonLevel:all = off",
+      "PartonLevel:FSR = off",
+      "PartonLevel:ISR = off",
+      "PartonLevel:MPI = off",
+      "PartonLevel:FSRinResonances = off",
+      "ProcessLevel:resonanceDecays = off",
+      "HadronLevel:all = on",
+      "HadronLevel:Decay = on",
+      "ColourReconnection:reconnect = off",
+      "ColourReconnection:forceHadronLevelCR = off",
+      "ParticleDecays:limitTau0 = on",
+      "ParticleDecays:tau0Max = 10",
+      "Check:event = on",
+      "Random:setSeed = on",
+      "Random:seed = 850010000",
+      "Init:showChangedSettings = off",
+      "Init:showChangedParticleData = off",
+      "Init:showProcesses = off",
+      "Next:numberShowInfo = 0",
+      "Next:numberShowProcess = 0",
+      "Next:numberShowEvent = 0",
+      "111:mayDecay = on",
+      "StringFlav:probQQtoQ = 0.072999998927116394",
+      "StringFlav:probStoUD = 0.20000000298023224",
+      "StringFlav:probSQtoQQ = 0.93999999761581421",
+      "StringFlav:probQQ1toQQ0 = 0.032000001519918442",
+      "StringFlav:mesonUDvector = 0.44927536732658224",
+      "StringFlav:mesonSvector = 0.66666668322351263",
+      "StringFlav:mesonCvector = 1.1739131448850337",
+      "StringFlav:mesonBvector = 1.1739131448850337",
+      "StringFlav:etaSup = 0.62999999523162842",
+      "StringFlav:etaPrimeSup = 0.11999999731779099",
+      "StringPT:sigma = 0.32499998807907104",
+      "StringZ:aLund = 0.5",
+      "StringZ:bLund = 0.60000002384185791",
+      "StringZ:aExtraDiquark = 0.5",
+      "StringZ:aExtraSQuark = 0",
+      "StringZ:useOldAExtra = off",
+      "StringZ:rFactC = 1",
+      "StringZ:rFactB = 0.67000001668930054"
+    ],
+    "centrality_percent": [
+      0,
+      10
+    ],
+    "glauber": {
+      "source": "/data/ploskon/jewel-angord/events.csv",
+      "sampling": "ncoll-proportional",
+      "minimum_bias_events": 3647,
+      "taa_mb_inverse": 23.20060015283726,
+      "taa_fixed_bin_se_mb_inverse": 0.05742481725129642
+    },
+    "isr_only": true,
+    "subtraction": {
+      "algorithm": "jewel260-kernel-zero-offset",
+      "radius": 0.4,
+      "put_on_shell": 0,
+      "mass_policy": "signed-invariant-mass",
+      "rng": "splitmix64-open52-v1",
+      "seed_base": 852010000,
+      "seed_stride": 100,
+      "input": "all-final-hadronized",
+      "thermal_input": "stored-centres",
+      "positive_thermal_residuals": true
+    }
+  },
+  "run_directory": "/data/ploskon/hybrid-cpp/runs/wake-rollback-002"
+}

@@ -27,10 +27,11 @@ rotated momenta, zero rate/duration, disabled coherence, shortened sibling
 lifetimes, negative event weights, retained histories of zero/one/two transfers,
 low-energy parents and daughter fractions near their kinematic boundary.
 
-Every active event row, all 100 retained/scratch transfer slots, allocated recoil
-storage, transfer sums and both 100-bin coherent histograms are compared.
-The reference's unused storage starts zeroed (recoil ledger slots use matching
-sentinels); undefined stale-memory behavior is outside the parity claim.
+The original replay compared every active event row, all 100 retained or
+scratch transfer slots, allocated recoil storage, transfer sums and both
+100-bin coherent histograms. The reference's unused storage starts zeroed.
+Recoil ledger slots use matching sentinels. See the rollback correction below
+for the current recoil-ledger comparison.
 
 ## Numerical acceptance and nonfinite cases
 
@@ -56,8 +57,9 @@ failure categories fail the test instead of silently joining this exclusion.
 - The resolution test retains the original (invariant,qx,qy) component ordering.
 - Transfer retries share the routine's 100-retry counter; rejecting a resolved
   kick clears its stored transfer but retains the source's accumulated-sum effects.
-- Failed daughter reconstruction removes only the latest collision pair. Colour
-  allocation, recoil storage and incoming round-trip arithmetic remain changed.
+- Failed daughter reconstruction removes the latest collision pair and its
+  thermal tag. The reference also removes the pair but retains its tag. Colour
+  allocation and incoming round-trip arithmetic follow the reference.
 - Daughter propagation advances by the last accepted trial's interval. Final
   positions use the coherent parent's birth time in the source formula, even
   when a shortened final interval ends before the last scattering time.
@@ -86,3 +88,38 @@ contracts, initialization, coherent arithmetic and its contracts, collision
 sequences and their contracts, final-state scattering, and shower-state contracts.
 All 16 C++-only contract suites also pass. The production C++ library has no
 Fortran dependency.
+
+## Thermal-tag rollback correction
+
+When daughter reconstruction fails, the coherent-scattering rollback restores
+the thermal ledger to its size before the failed kick. Initial-state radiation
+retries also restore the ledger when they undo a whole coherent sequence.
+Both paths clear the vacated slots so a later soft recoil that reserves a slot
+cannot re-export a discarded tag.
+
+The regression tests check the recoil count and the original ledger prefix
+for mixed and fully rolled-back kick sequences, and for an initial-state
+radiation retry that undoes coherent sequences. The Fortran differential
+replay checks the active C++ ledger against the ordered subsequence of reference
+tags and verifies that exactly 13 discarded tags disappear in seven finite
+fixtures. It also checks the inactive slots for stale discarded records. All
+other coherent-evolution fields use the original comparison tolerances.
+The initial-state differential covers 52 cases and identifies 94 extra
+reference tags. The 42-case cascade baseline also passes. Its full legacy
+Fortran matrix exceeded the 240-second reference-driver timeout.
+
+The aliceROS pilot regenerated the same 128 hard events at 5.02 TeV in
+0–10% Pb–Pb with recoils on, recoils off, and zero interaction. The hard inputs
+were byte-identical. The shower and hadronized particle records agree
+event by event with the original sample. Every one of the **15,559 exported
+thermal tags** matches a surviving collision. The original build exported
+15,754 tags, of which 195 had no surviving collision.
+
+4MomSub with every exported tag closes against the shared hard event within
+**0.4 keV per component**. The original all-tag comparison had a maximum
+residual of 38.4 GeV. The jet spectra and ratios reproduce the prior 4MomSub
+cross-check that selected only tags matched to retained collisions. Constituent
+subtraction still has a maximum energy residual of 63.4 GeV from its separate
+scalar-momentum and output-threshold effects.
+
+[Machine-readable aliceROS accounting and jet ratios](validation-coherent-rollback.json)

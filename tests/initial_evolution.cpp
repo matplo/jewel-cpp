@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "jewel/initial_evolution.hpp"
+#include "jewel/kinematics.hpp"
 #include <cmath>
 #include <stdexcept>
 void check(bool b){if(!b)throw std::runtime_error("initial evolution contract failed");}
 int main(){
- jewel::Kernels kernels;jewel::ExpandingMedium medium;auto maximum=medium.maximum_scatterer(false);
- jewel::InitialSudakovTable initial(kernels,1,30,1,maximum);jewel::FinalSplittingTable final(kernels,1,30,1,maximum);
- jewel::PartonicPdf pdf(kernels,1,30,1,maximum);jewel::ScatteringRates rates(kernels,1,30,1,medium,false);
+ jewel::Kernels kernels;jewel::MediumConfig medium_config;medium_config.max_rapidity=2;
+ jewel::ExpandingMedium medium(medium_config);auto maximum=medium.maximum_scatterer(false);
+ jewel::InitialSudakovTable initial(kernels,1,100,1,maximum);jewel::FinalSplittingTable final(kernels,1,100,1,maximum);
+ jewel::PartonicPdf pdf(kernels,1,100,1,maximum);jewel::ScatteringRates rates(kernels,1,100,1,medium,false);
  jewel::TransferSampler transfers(kernels,medium,false);jewel::BranchingSampler branching(kernels,1,1,0);
  jewel::ShowerState state;state.colour_max=110;
  jewel::ShowerParticle scratch,root;root.particle.status=11;root.particle.pdg=21;
@@ -37,4 +39,31 @@ int main(){
  catch(const std::out_of_range&){exhausted=true;}check(exhausted);state.restore(before);state.validate();
  bool rejected=false;try{no_coherence.sample(state,a,temp,history,ledger,1,-1,false,random);}
  catch(const std::domain_error&){rejected=true;}check(rejected);
+
+ // This seeded radiation trial reverts coherent sequences with recoils
+ // before accepting a trial with a single surviving recoil.
+ for(const auto id:{ancestor,mother,a,b}){
+  auto& p=state.at(id);p.evolution_time=.5;
+  jewel::rotate_boost(p.particle.momentum,nullptr,.5,0,{0,0,0});
+  jewel::rotate_boost(p.particle.momentum,nullptr,0,.7,{0,0,0});
+ }
+ state.at(ancestor).decay_time=8;
+ state.at(a).particle.anticolour=104;
+ state.at(b).particle.colour=104;
+ config.evolution.cross_section_scale=5;
+ config.coherent.length_factor=0;config.coherence_rejection=0;
+ config.coherent.finalization.storage.write_centres=true;
+ jewel::InitialScatteringEvolution retry_with_recoils(config,kernels,branching,initial,final,pdf,rates,transfers,medium);
+ jewel::TransferHistory retry_history;
+ jewel::SplitMixRandom retry_random(7);
+ jewel::store_recoil(ledger,config.coherent.finalization.storage,21,{1,0,0,2},std::sqrt(3.),{},false,false);
+ result=retry_with_recoils.sample(state,a,temp,retry_history,ledger,1,1.5,false,retry_random);
+ check(result.coherence_reversions>0&&result.coherent.has_value());
+ std::size_t recoils=0;
+ for(const auto& p:state.particles())if(p.collision_source)++recoils;
+ check(recoils==1&&ledger.used==1+recoils);
+ check(ledger.records[0].centre.px==1&&ledger.records[0].centre.energy==2);
+ for(std::size_t i=ledger.used;i<ledger.records.size();++i)
+  check(ledger.records[i].centre.energy==0&&ledger.records[i].dummy.energy==0);
+ state.validate();
 }

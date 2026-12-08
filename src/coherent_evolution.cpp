@@ -2,7 +2,6 @@
 // DOCOHSCATTERING orchestration, JEWEL 2.6.0.
 #include "jewel/coherence.hpp"
 #include "jewel/kinematics.hpp"
-#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 namespace jewel {
@@ -54,7 +53,7 @@ CoherentResult evolve_coherent(ShowerState& state,ParticleId selected,ParticleId
    }
    if(histograms){fill(histograms->time,q.position.t,state.weight);fill(histograms->transfer,-q.invariant,state.weight);}
    ++result.kinematic_calls;
-   const auto before_count=state.particles().size();
+   const auto before_count=state.particles().size(), recoil_count=ledger.used;
    CollisionSequenceRequest request;request.first=slot;request.last=slot;request.target_mass=state.at(current).record_mass;
    request.time=now;request.fraction=state.at(current).fraction;request.quark_pair=state.at(current).quark_pair;request.coherent=true;
    auto applied=apply_collisions(state,current,scratch,history,ledger,request,config.collision,config.finalization,branching,medium,random);
@@ -66,11 +65,13 @@ CoherentResult evolve_coherent(ShowerState& state,ParticleId selected,ParticleId
     state.at(init.first).record_mass,state.at(init.second).record_mass,init.fraction,init.azimuth);
    outgoing.particle.momentum=pair.parent;outgoing.generator_vertex=pair.generator_vertex;
    if(!pair.possible){
-    // Stock removes only the latest two rows, retaining colour/storage side effects.
+    // Stock retains the thermal tag when its recoil is removed. Clear
+    // these slots so later soft recoils cannot publish a stale tag.
     if(state.particles().size()!=before_count+2)throw std::domain_error("coherent rollback without one appended collision pair");
     auto saved=state.snapshot_truncated(state.particles().size()-2);
     auto& previous=saved.particles.back();previous.particle.status=1;previous.daughters={};if(previous.scheduling_slots){(*previous.scheduling_slots)[1]=0;(*previous.scheduling_slots)[2]=0;}previous.decay_time=0;
-    current=previous.particle.id;state.restore(saved);++result.undone_kicks;
+    current=previous.particle.id;state.restore(saved);
+    ledger.rollback(recoil_count);++result.undone_kicks;
    }else{
     pos1=advance(mom1,pos1,next.elapsed,pos1.t+next.elapsed);
     pos2=advance(mom2,pos2,next.elapsed,pos2.t+next.elapsed);

@@ -1,6 +1,7 @@
 """Complete DOINSTATESCAT replay; declaration-only reference normalization is recorded."""
 import hashlib,json,math,random,subprocess,sys
 from pathlib import Path
+from rollback_ledger_reference import audit_rollback_ledger
 cpp,reference,output=sys.argv[1:]
 def row(v):return ' '.join(format(x,'.17g') for x in v)+'\n'
 base='CONFIG\n208 3 1 .4 .59 .17 .17 .54 6.199999809265137 0 2 .45 1\nFCONFIG\n3 1 .2 100 1 0\nRCONFIG\n3 1 .2 100 1 0\nXCONFIG\n3 1 .2 .2 100 1 0\nPCONFIG\n3 1 .2 100 1 0\nQCONFIG\n3 .2 .2 0\nBCONFIG\n3 1 .2 1 0\n'
@@ -67,7 +68,7 @@ def run(exe):
   if line.startswith('INI_ERROR '):error=line.removeprefix('INI_ERROR ')
   if line.startswith('INI_STATS '):stats.append(list(map(int,line.split()[1:])));errors.append(error);error=None
  return out,stats,errors
-(a,stats,errors),(b,_,_)=run(cpp),run(reference);failures=[];invalid=[];finite=0;values=0;maximum=0.;maxdraws=0;maxrecords=0;withkicks=0
+(a,stats,errors),(b,_,_)=run(cpp),run(reference);failures=[];invalid=[];finite=0;values=0;maximum=0.;maxdraws=0;maxrecords=0;withkicks=0;removed_tags=0
 for index,(actual,expected) in enumerate(zip(a,b)):
  if expected[0][6] or actual[0][6]:
   invalid.append(dict(case=index,cpp=int(actual[0][6]),fortran=int(expected[0][6]),reason=errors[index],nonfinite_reference_fields=[(i,j) for i,r in enumerate(expected) for j,x in enumerate(r) if not math.isfinite(x)]))
@@ -76,10 +77,27 @@ for index,(actual,expected) in enumerate(zip(a,b)):
   if not all(n+102<=i<=n+101+capacity and j==10 for i,j in invalid[-1]['nonfinite_reference_fields']):failures.append(dict(case=index,reason='unreviewed nonfinite field'))
   continue
  finite+=1;maxdraws=max(maxdraws,int(expected[0][4]));maxrecords=max(maxrecords,int(expected[0][0]));withkicks+=expected[0][2]>0
- if actual[0][:8]+actual[0][11:]!=expected[0][:8]+expected[0][11:]:failures.append(dict(case=index,reason='header',cpp=actual[0],fortran=expected[0]));continue
  n=int(expected[0][0])
+ stock_count=int(expected[0][2]);recoil_start=n+102
+ # A coherent merge and resplit add three rows beyond the five input
+ # rows. Every other retained row pair is one collision and one tag.
+ fixed_rows=8 if expected[0][-1] else 5
+ assert n>=fixed_rows and (n-fixed_rows)%2==0
+ used=(n-fixed_rows)//2
+ removed=stock_count-used
+ expected_header=expected[0].copy();expected_header[2]=used
+ if removed<0 or actual[0][:8]+actual[0][11:]!=expected_header[:8]+expected_header[11:]:
+  failures.append(dict(case=index,reason='header after rollback accounting',cpp=actual[0],expected=expected_header))
+  continue
+ if removed:
+  if not stats[index][2]:failures.append(dict(case=index,reason='extra stock tags without a coherence reversion'))
+  error=audit_rollback_ledger(actual,expected,used,stock_count,recoil_start)
+  if error:failures.append(dict(case=index,reason=error))
+  removed_tags+=removed
  for i,(ar,br) in enumerate(zip(actual,expected)):
   assert len(ar)==len(br),(index,i,len(ar),len(br))
+  if removed and recoil_start<=i<recoil_start+stock_count:continue
+  if i==0:br=expected_header
   for j,(x,y) in enumerate(zip(ar,br)):
    values+=1;error=abs(x-y);maximum=max(maximum,error)
    discrete=(i==0 and (j<8 or j>=11)) or (1<=i<=n and (j<5 or 21<=j<=24)) or (n+2<=i<=n+101 and j==6) or (n+102<=i<=n+101+capacity and j==0)
@@ -88,7 +106,7 @@ for index,(actual,expected) in enumerate(zip(a,b)):
 radiating=sum(r[0][9]>0 and r[0][8]<1 for r in b)
 flavour_changes=sum(r[0][11]!=label['selected_flavour'] for r,label in zip(b,labels))
 report=dict(radiating_cases=radiating,flavour_changes=flavour_changes,maximum_trials=max(v[0] for v in stats),coherence_reversions=sum(v[2] for v in stats),unresolved_rejections=sum(v[1] for v in stats),scope='full DOINSTATESCAT replay',cases=len(cases),finite_cases=finite,values=values,max_absolute_error=maximum,
- max_draws=maxdraws,max_records=maxrecords,cases_with_recoils=withkicks,invalid_cases=invalid,failures=failures,settings=labels,cpp_diagnostics=stats,
+ max_draws=maxdraws,max_records=maxrecords,cases_with_recoils=withkicks,rolled_back_thermal_tags=removed_tags,invalid_cases=invalid,failures=failures,settings=labels,cpp_diagnostics=stats,
  input_sha256=hashlib.sha256(payload.encode()).hexdigest(),relative_tolerance=2e-12,absolute_tolerance=2e-13,
  sources=json.loads((Path(__file__).parents[1]/'reference/medium-source.json').read_text()),
  kinematics_sources=json.loads((Path(__file__).parents[1]/'reference/kinematics-source.json').read_text()),

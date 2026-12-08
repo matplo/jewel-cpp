@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Recoil storage section of DOKINEMATICS, JEWEL 2.6.0.
 #include "jewel/recoil.hpp"
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 namespace jewel {
+void RecoilStorage::rollback(std::size_t committed){
+ if(committed>used||used>records.size())throw std::domain_error("invalid recoil rollback bounds");
+ std::fill(records.begin()+committed,records.begin()+used,RecoilRecord{});
+ used=committed;
+}
+
 void store_recoil(RecoilStorage& storage,RecoilStorageConfig config,int flavour,
  Momentum incoming,double mass,Momentum outgoing,bool soft,bool rejected){
  if(config.mode<0||config.mode>3)throw std::domain_error("invalid recoil mode");

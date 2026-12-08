@@ -1,6 +1,7 @@
 """Complete DOCOHSCATTERING replay against unchanged JEWEL 2.6.0."""
 import hashlib,json,math,random,subprocess,sys
 from pathlib import Path
+from rollback_ledger_reference import audit_rollback_ledger
 cpp,reference,output=sys.argv[1:]
 def row(v):return ' '.join(format(x,'.17g') for x in v)+'\n'
 base='CONFIG\n208 3 1 .4 .59 .17 .17 .54 6.199999809265137 0 2 .45 1\nFCONFIG\n3 1 .2 100 1 0\nRCONFIG\n3 1 .2 100 1 0\nXCONFIG\n3 1 .2 .2 100 1 0\nQCONFIG\n3 .2 .2 0\nBCONFIG\n3 1 .2 1 0\n'
@@ -62,7 +63,7 @@ def run(exe):
   if line.startswith('COH_ERROR '):error=line.removeprefix('COH_ERROR ')
   if line.startswith('COH_STATS '):stats.append(list(map(int,line.split()[1:])));errors.append(error);error=None
  return out,stats,errors
-(a,stats,errors),(b,_,_)=run(cpp),run(reference);failures=[];invalid=[];finite=0;values=0;maximum=0.;maxdraws=0;maxrecords=0;withkicks=0
+(a,stats,errors),(b,_,_)=run(cpp),run(reference);failures=[];invalid=[];finite=0;values=0;maximum=0.;maxdraws=0;maxrecords=0;withkicks=0;removed_tags=0
 for index,(actual,expected) in enumerate(zip(a,b)):
  if expected[0][6] or actual[0][6]:
   invalid.append(dict(case=index,cpp=int(actual[0][6]),fortran=int(expected[0][6]),reason=errors[index],nonfinite_reference_fields=[(i,j) for i,r in enumerate(expected) for j,x in enumerate(r) if not math.isfinite(x)]))
@@ -71,10 +72,25 @@ for index,(actual,expected) in enumerate(zip(a,b)):
   if not all(n+102<=i<=n+101+capacity and j==10 for i,j in invalid[-1]['nonfinite_reference_fields']):failures.append(dict(case=index,reason='unreviewed nonfinite field'))
   continue
  finite+=1;maxdraws=max(maxdraws,int(expected[0][4]));maxrecords=max(maxrecords,int(expected[0][0]));withkicks+=expected[0][2]>0
- if actual[0]!=expected[0]:failures.append(dict(case=index,reason='header',cpp=actual[0],fortran=expected[0]));continue
  n=int(expected[0][0])
+ recoil_start=n+102
+ stock_count=int(expected[0][2])
+ undone=stats[index][2]
+ expected_header=expected[0].copy()
+ expected_header[2]-=undone
+ if actual[0]!=expected_header:
+  failures.append(dict(case=index,reason='header after rollback accounting',cpp=actual[0],expected=expected_header))
+  continue
+ if undone:
+  # The reference leaves rolled-back tags in its active ledger. The C++
+  # survivors must form an ordered subsequence, with the exact count above.
+  used=int(actual[0][2])
+  error=audit_rollback_ledger(actual,expected,used,stock_count,recoil_start)
+  if error:failures.append(dict(case=index,reason=error))
+  removed_tags+=undone
  for i,(ar,br) in enumerate(zip(actual,expected)):
   assert len(ar)==len(br),(index,i,len(ar),len(br))
+  if i==0 or (undone and recoil_start<=i<recoil_start+stock_count):continue
   for j,(x,y) in enumerate(zip(ar,br)):
    values+=1;error=abs(x-y);maximum=max(maximum,error)
    discrete=i==0 or (1<=i<=n and (j<5 or 21<=j<=24)) or (n+2<=i<=n+101 and j==6) or (n+102<=i<=n+101+capacity and j==0)
@@ -84,7 +100,7 @@ for index,(actual,expected) in enumerate(zip(a,b)):
    equal=x==y if discrete else math.isclose(x,y,rel_tol=2e-12,abs_tol=2e-11 if transfer_momentum else 2e-13)
    if not math.isfinite(x) or not equal:failures.append(dict(case=index,row=i,column=j,cpp=x,fortran=y))
 report=dict(scope='full DOCOHSCATTERING replay',cases=len(cases),finite_cases=finite,values=values,max_absolute_error=maximum,
- max_draws=maxdraws,max_records=maxrecords,cases_with_recoils=withkicks,invalid_cases=invalid,failures=failures,settings=labels,cpp_diagnostics=stats,
+ max_draws=maxdraws,max_records=maxrecords,cases_with_recoils=withkicks,rolled_back_thermal_tags=removed_tags,invalid_cases=invalid,failures=failures,settings=labels,cpp_diagnostics=stats,
  input_sha256=hashlib.sha256(payload.encode()).hexdigest(),relative_tolerance=2e-12,absolute_tolerance=2e-13,transfer_momentum_absolute_tolerance=2e-11,
  sources=json.loads((Path(__file__).parents[1]/'reference/medium-source.json').read_text()),
  kinematics_sources=json.loads((Path(__file__).parents[1]/'reference/kinematics-source.json').read_text()),

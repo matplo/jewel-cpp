@@ -27,7 +27,8 @@ public:
   const InitialSudakovTable&,const FinalSplittingTable&,const PartonicPdf&,
   const ScatteringRates&,const TransferSampler&,const Medium&);
  // On exceptions restore/discard caller snapshots of all mutable state. Source
- // retry paths preserve colour/recoil/histogram side effects; RNG is not rewound.
+ // retry paths preserve colour/histogram side effects and consumed RNG. Coherent
+ // retries roll back the thermal tags belonging to their removed recoil rows.
  InitialScatteringResult sample(ShowerState&,ParticleId selected,ParticleId scratch,
   TransferHistory&,RecoilStorage&,double start,double duration,bool retry_splitting,
   Random&,CoherentHistograms* = nullptr) const;

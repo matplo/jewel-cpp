@@ -55,8 +55,10 @@ byte-identical extraction of this routine.
   unconditionally assigns NOSCAT=.TRUE. Its unreachable additional-scattering
   block is not activated in C++.
 - A rejected radiation trial undoes the coherent event rows and restores the
-  original siblings' statuses, links and decay times. Colour allocation, recoil
-  storage, histograms and round-trip arithmetic are retained, as in Fortran.
+  original siblings' statuses, links and decay times. The C++ implementation
+  also removes thermal tags belonging to the undone collision rows.
+  Colour allocation, histograms and round-trip arithmetic follow Fortran.
+  [Coherent rollback validation](validation-coherent-evolution.md#thermal-tag-rollback-correction)
 - `snapshot_truncated()` preserves removed physical slots' evolution times.
   Constructors that leave STARTTIME unassigned inherit those saved values;
   explicit times, including final coherent daughters, take precedence. Stable

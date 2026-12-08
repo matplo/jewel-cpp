@@ -45,7 +45,9 @@ InitialScatteringResult InitialScatteringEvolution::sample(ShowerState& state,Pa
  };
  auto failure=[&]{result.virtuality=0;result.fraction=1;result.incoming_flavour=state.at(result.selected).particle.pdg;
   result.above_cutoff=false;history.first=history.last=0;history.sum={};history.sum_squared=0;return result;};
+ std::size_t coherent_recoil_count=ledger.used;
  auto coherent=[&](double interval){
+  coherent_recoil_count=ledger.used;
   auto value=evolve_coherent(state,result.selected,scratch,history,ledger,start,interval,split_angle,split_time,
    config_.coherent,rates_,transfers_,branching_,medium_,random,histograms);
   result.selected=value.selected;
@@ -58,7 +60,8 @@ InitialScatteringResult InitialScatteringEvolution::sample(ShowerState& state,Pa
    if(p.particle.id==saved.first)old=&saved.first_before;if(p.particle.id==saved.second)old=&saved.second_before;
    if(old){p.particle.status=old->particle.status;p.daughters={};if(p.scheduling_slots){(*p.scheduling_slots)[1]=0;(*p.scheduling_slots)[2]=0;}p.decay_time=old->decay_time;}
   }
-  state.restore(snapshot);result.selected=saved.selected;result.coherent.reset();++result.coherence_reversions;
+  state.restore(snapshot);ledger.rollback(coherent_recoil_count);
+  result.selected=saved.selected;result.coherent.reset();++result.coherence_reversions;
  };
  for(unsigned collision_trial=0;;++collision_trial){
   require(collision_trial<1000000,"initial unresolved-scattering loop exhausted");

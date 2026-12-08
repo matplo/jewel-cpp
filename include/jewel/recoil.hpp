@@ -10,9 +10,11 @@ struct RecoilRecord {
  double dummy_mass{};
 };
 struct RecoilStorage {
- // Allocated tail survives rollback, as in STORESCATCEN/STOREDUMMIES.
+ // Keep the allocated tail, as in STORESCATCEN/STOREDUMMIES.
  std::vector<RecoilRecord> records;
  std::size_t used{},capacity{23000};
+ // Retire rolled-back entries and clear their slots before they can be reused.
+ void rollback(std::size_t committed);
 };
 struct RecoilStorageConfig {
  int mode{}; // JEWEL RECMODE 0..3
