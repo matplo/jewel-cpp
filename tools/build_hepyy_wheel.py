@@ -16,7 +16,7 @@ from wheel.wheelfile import WheelFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECT_VERSION = "0.2.1"
+PROJECT_VERSION = "0.2.2"
 WHEEL_VERSION = PROJECT_VERSION
 DIST_NAME = "hepyy-jewel-cpp"
 PAYLOAD = "hepyy_jewel_cpp"
